@@ -31,7 +31,7 @@ Sistem Manajemen Entertainment Request berbasis web ini dirancang khusus untuk *
 - Pengelolaan pengguna terpusat melalui menu `/admin/users`.
 - Pengaturan **6 Role**: `staff`, `Head of Department`, `Financial Controller`, `General Manager`, `Cost Control`, `Admin`.
 - Pengisian **Email Pengguna** untuk notifikasi otomatis.
-- Fitur **Reset Password** pengguna ke default (`123456`).
+- Fitur **Reset Password** pengguna ke default (``).
 
 ### 3. **Alur Persetujuan Berjenjang (Approval Workflow)**
 - Persetujuan 4 Tahap:
@@ -82,7 +82,7 @@ Buka menu **Manajemen User** pada navbar atas atau via URL `/admin/users`.
 
 - **Reset Password User:**
   1. Jika pengguna lupa password, klik tombol **Reset PW** di baris user tersebut.
-  2. Password pengguna akan direset secara otomatis menjadi `123456`.
+  2. Password pengguna akan direset secara otomatis menjadi ``.
 
 - **Menghapus User:**
   1. Klik tombol **Hapus** pada baris user (Anda tidak dapat menghapus akun Anda sendiri yang sedang terhubung).
