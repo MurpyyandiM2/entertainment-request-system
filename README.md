@@ -1,8 +1,7 @@
 # Entertainment Request System — Hotel Gran Mahakam
 **Internal Management System** — Digitalisasi form pengajuan entertainment hotel dengan alur persetujuan berjenjang dan notifikasi email otomatis.
 
-© 2026 Hotel Gran Mahakam. Dibuat oleh **Murpyyandi Muslih**. Hak cipta dilindungi undang-undang.
-
+© 2026 Hotel Gran Mahakam. Dibuat oleh **Murpyyandi Muslih**.
 ---
 
 ## 📋 Deskripsi Sistem
