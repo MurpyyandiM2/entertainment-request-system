@@ -1,0 +1,57 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\EntertainmentController;
+use App\Http\Controllers\AdminController;
+
+
+// ===== AUTH =====
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+Route::middleware('auth')->group(function () {
+
+    Route::get('/', function () {
+        return redirect()->route('entertainment.index');
+    });
+
+    // ===== PROFILE =====
+    Route::get('/profile', [EntertainmentController::class, 'profile'])->name('profile');
+    Route::post('/profile/password', [EntertainmentController::class, 'updatePassword'])->name('profile.password');
+    Route::post('/profile/update-password', [EntertainmentController::class, 'updatePassword'])->name('entertainment.updatePassword');
+    Route::post('/users/{id}/reset-password', [EntertainmentController::class, 'resetPassword'])->name('users.resetPassword');
+
+    // ===== REPORT & EXPORT (WAJIB sebelum route {id}) =====
+    Route::get('/entertainment/report', [EntertainmentController::class, 'report'])->name('entertainment.report');
+    Route::get('/entertainment/export', [EntertainmentController::class, 'export'])->name('entertainment.export');
+
+    // ===== ENTERTAINMENT =====
+    Route::get('/entertainment', [EntertainmentController::class, 'index'])->name('entertainment.index');
+    Route::get('/entertainment/create', [EntertainmentController::class, 'create'])->name('entertainment.create');
+    Route::post('/entertainment', [EntertainmentController::class, 'store'])->name('entertainment.store');
+    Route::get('/entertainment/{id}', [EntertainmentController::class, 'show'])->name('entertainment.show');
+    Route::get('/entertainment/{id}/edit', [EntertainmentController::class, 'edit'])->name('entertainment.edit');
+    Route::put('/entertainment/{id}', [EntertainmentController::class, 'update'])->name('entertainment.update');
+    Route::get('/entertainment/{id}/cetak', [EntertainmentController::class, 'cetak'])->name('entertainment.cetak');
+    Route::post('/entertainment/{id}/approve', [EntertainmentController::class, 'approve'])->name('entertainment.approve');
+    Route::post('/entertainment/{id}/reject', [EntertainmentController::class, 'reject'])->name('entertainment.reject');
+
+        // ===== ADMIN AREA =====
+    Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/users', [AdminController::class, 'users'])->name('users');
+        Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');
+        Route::put('/users/{id}', [AdminController::class, 'updateUser'])->name('users.update');
+        Route::post('/users/{id}/reset-password', [AdminController::class, 'resetUserPassword'])->name('users.reset');
+        Route::delete('/users/{id}', [AdminController::class, 'destroyUser'])->name('users.destroy');
+        
+    });
+        Route::get('/', function () {
+        if (auth()->check() && auth()->user()->role === 'Admin') {
+            return redirect()->route('admin.dashboard');
+        }
+        return redirect()->route('entertainment.index');
+    });
+});
