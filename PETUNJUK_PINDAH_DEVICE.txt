@@ -1,0 +1,43 @@
+====================================================================
+PANDUAN MEMINDAHKAN / MENJALANKAN APLIKASI DI DEVICE BARU
+====================================================================
+
+Jika Anda mengekstrak file ZIP aplikasi ini di laptop/komputer baru,
+ikuti langkah-langkah berikut agar aplikasi berjalan lancar tanpa Error 500:
+
+--------------------------------------------------------------------
+1. PASTIKAN FILE .env SUDAH ADA
+--------------------------------------------------------------------
+- Cek apakah file `.env` ada di folder utama project ini.
+- Jika TIDAK ADA (karena tersembunyi saat di-ZIP):
+  a. Salin/Copy file `.env.example` lalu ubah namanya menjadi `.env`
+  b. Atau unhide / aktifkan "Hidden Items" di Windows Explorer laptop pengirim saat mengekstrak ZIP.
+
+--------------------------------------------------------------------
+2. SETTING DATABASE DI PHPMYADMIN
+--------------------------------------------------------------------
+- Buka XAMPP Control Panel dan Start Apache & MySQL.
+- Buka browser dan masuk ke: http://localhost/phpmyadmin
+- Buat Database Baru dengan nama: db_entertainment_request
+- Klik tab "Import", pilih file `db_entertainment_request.sql` yang ada di folder project ini, lalu klik "Go/Kirim".
+
+--------------------------------------------------------------------
+3. JALANKAN PERINTAH INI DI TERMINAL / CMD
+--------------------------------------------------------------------
+Buka Terminal/CMD di folder project ini, lalu jalankan perintah berikut secara berurutan:
+
+  php artisan key:generate
+  php artisan config:clear
+  php artisan cache:clear
+  php artisan view:clear
+
+--------------------------------------------------------------------
+4. JALANKAN APLIKASI
+--------------------------------------------------------------------
+Buka terminal dan jalankan:
+  php artisan serve
+
+Atau akses melalui browser:
+  http://localhost/entertainment-app/public/
+
+====================================================================

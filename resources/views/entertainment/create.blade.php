@@ -3,8 +3,8 @@
 @section('content')
 <div class="max-w-4xl mx-auto">
     <div class="mb-6">
-        <h2 class="text-2xl font-bold text-gray-800 uppercase">Form Entertainment Request</h2>
-        <p class="text-sm text-gray-500 mt-1">Isi seluruh data wajib (bertanda <span class="text-red-500">*</span>) dengan lengkap.</p>
+        <h2 class="text-2xl font-bold text-gray-800 uppercase">Entertainment Request Form</h2>
+        <p class="text-sm text-gray-500 mt-1">Please fill in all required fields (marked with <span class="text-red-500">*</span>) completely.</p>
     </div>
 
     @if(session('success'))
@@ -15,16 +15,16 @@
         @csrf
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {{-- Company --}}
+            {{-- Company / Client (Optional) --}}
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Company / Client <span class="text-red-500">*</span></label>
-                <input type="text" name="company" value="{{ old('company') }}" required class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Company / Client <span class="text-xs text-gray-400 font-normal">(Optional)</span></label>
+                <input type="text" name="company" value="{{ old('company') }}" class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500" placeholder="Enter company or client name">
             </div>
 
             {{-- Guest Name --}}
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Guest Name <span class="text-red-500">*</span></label>
-                <input type="text" name="guest_name" value="{{ old('guest_name') }}" required class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500">
+                <input type="text" name="guest_name" value="{{ old('guest_name') }}" required class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500" placeholder="Enter guest name">
             </div>
 
             {{-- Department --}}
@@ -36,19 +36,19 @@
             {{-- No. of Person --}}
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">No. of Person <span class="text-red-500">*</span></label>
-                <input type="number" name="no_person" value="{{ old('no_person') }}" min="1" required class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500">
+                <input type="number" name="no_person" value="{{ old('no_person') }}" min="1" required class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500" placeholder="e.g. 2">
             </div>
 
             {{-- Entertainer --}}
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Entertainer <span class="text-red-500">*</span></label>
-                <input type="text" name="entertainer" value="{{ old('entertainer') }}" required class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500">
+                <input type="text" name="entertainer" value="{{ old('entertainer') }}" required class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500" placeholder="Enter entertainer or host">
             </div>
 
             {{-- Place --}}
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Place / Location <span class="text-red-500">*</span></label>
-                <input type="text" name="place" value="{{ old('place') }}" required class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500">
+                <input type="text" name="place" value="{{ old('place') }}" required class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500" placeholder="e.g. Le Gran Cafe / Lounge">
             </div>
 
             {{-- Date --}}
@@ -65,31 +65,31 @@
                         id="timePickerCreate"
                         name="time" 
                         value="{{ old('time') }}" 
-                        placeholder="Pilih waktu (WIB)"
+                        placeholder="Select time (WIB)"
                         required 
                         class="w-full border border-gray-300 bg-white p-2.5 pl-3 pr-10 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500 cursor-pointer">
                     <button type="button" 
                             onclick="document.getElementById('timePickerCreate').focus()"
                             class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 10 11-18 0 9 9 0 0118 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </button>
                 </div>
-                <p class="text-xs text-gray-500 mt-1">Format 24 jam (contoh: 14:30 WIB)</p>
+                <p class="text-xs text-gray-500 mt-1">24-hour format (e.g. 14:30 WIB)</p>
             </div>
         </div>
 
         {{-- Purpose --}}
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Purpose of Entertainment <span class="text-red-500">*</span></label>
-            <textarea name="purpose" rows="3" required class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500" placeholder="Jelaskan tujuan acara...">{{ old('purpose') }}</textarea>
+            <textarea name="purpose" rows="3" required class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500" placeholder="Describe event purpose...">{{ old('purpose') }}</textarea>
         </div>
 
         {{-- Items Order --}}
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Items Order</label>
-            <textarea name="items_order" rows="3" class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500" placeholder="Contoh: 2x Buffet, 1x Sound System...">{{ old('items_order') }}</textarea>
+            <textarea name="items_order" rows="3" class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500" placeholder="e.g.: 2x Buffet, 1x Sound System...">{{ old('items_order') }}</textarea>
         </div>
 
         {{-- Revenue Info --}}
@@ -125,7 +125,7 @@
             </button>
             <button type="submit" 
                 class="px-8 py-3 bg-gray-800 text-white font-semibold rounded shadow hover:bg-gray-900 transition-all">
-                SIMPAN PENGAJUAN
+                SUBMIT REQUEST
             </button>
         </div>
     </form>

@@ -27,31 +27,38 @@ Sistem Manajemen Entertainment Request berbasis web ini dirancang khusus untuk *
 - 5 Kartu Ringkasan Real-Time: Total Pengajuan, Menunggu, Disetujui, Ditolak, dan Total User.
 - Widget Tabel **8 Pengajuan Terbaru** untuk pemantauan cepat.
 
-### 2. **Manajemen User (Administrator)**
+### 2. **Manajemen User Terpusat (Administrator)**
 - Pengelolaan pengguna terpusat melalui menu `/admin/users`.
 - Pengaturan **6 Role**: `staff`, `Head of Department`, `Financial Controller`, `General Manager`, `Cost Control`, `Admin`.
-- Pengisian **Email Pengguna** untuk notifikasi otomatis.
+- Pengisian **Email Pengguna** untuk pengiriman notifikasi otomatis.
+- Pengisian **Gender / Jenis Kelamin** (`Male` / `Female`) untuk penentuan sapaan kehormatan otomatis (`Mr.` / `Ms.`) di email notifikasi.
 - Fitur **Reset Password** pengguna ke default (`123456`).
 
 ### 3. **Alur Persetujuan Berjenjang (Approval Workflow)**
-- Persetujuan 4 Tahap:
+- Persetujuan Berjenjang:
   1. **Pengajuan (Pending)** oleh Staff.
   2. **Persetujuan HOD (Acknowledged)** oleh Head of Department.
-  3. **Persetujuan FC (Approved)** oleh Financial Controller.
-  4. **Otorisasi GM (Authorized)** oleh General Manager.
+  3. **Persetujuan FC / GM (Approved & Authorized)** oleh Financial Controller / General Manager.
 - **Pencatatan Penolakan Spesifik:** Jika pengajuan ditolak, status penolakan akan menampilkan pejabat penolak pada kolomnya (`Ditolak oleh HOD`, `Ditolak oleh FC`, atau `Ditolak oleh GM`).
 
-### 4. **Notifikasi Email Otomatis**
+### 4. **Notifikasi Email Otomatis & Dynamic Gender Prefix**
 - Notifikasi email otomatis pada setiap titik kritis alur pengajuan.
-- Mengirim pesan email ke HOD, FC, dan GM saat ada pengajuan aktif baru.
-- Mengirim pesan email ke FC ketika HOD telah menandatangani pengajuan.
-- Mengirim pesan email ke GM ketika FC telah menandatangani pengajuan.
+- Membaca gender penerima secara otomatis:
+  - **Male** → `Dear Mr. [Nama] ([Role]),`
+  - **Female** → `Dear Ms. [Nama] ([Role]),`
+- **Format Kalimat Approval Baru:** Menyertakan informasi pengaju secara spesifik (`"submitted by [Nama Pengaju], which has been approved by the Head of Department (HOD)..."`).
+- Penyesuaian gaya teks `Document No.` yang seragam dengan bidang lain (ukuran font 14px dan warna teks serasi).
 
-### 5. **Laporan & Export Excel**
+### 5. **Preview Email Real-Time (Developer & Verification)**
+- Route preview email dinamis yang mengambil data pengajuan **terbaru** (`latest('id')->first()`) dari database:
+  - `/email-preview/new-request` — Preview tampilan email pengajuan baru ke HOD.
+  - `/email-preview/approval` — Preview tampilan email persetujuan HOD ke FC.
+
+### 6. **Laporan & Export Excel**
 - Filter Laporan berdasarkan Status, Tanggal Pengajuan, dan Departemen.
 - Export data laporan ke file Excel (`.xlsx`) dengan styling tabel dan warna status.
 
-### 6. **Cetak PDF Resmi**
+### 7. **Cetak PDF Resmi**
 - Format cetak A4 profesional dengan logo dan header resmi Hotel Gran Mahakam.
 - Menampilkan nama lengkap user masing-masing pejabat (**Prepared by**, **Acknowledged by HOD**, **Approved by FC**, **Authorized by GM**, **Recorded by Cost Control**) beserta tanggal & jam tanda tangan.
 
@@ -69,16 +76,16 @@ Sebagai Administrator, Anda memiliki akses penuh untuk mengelola pengguna dan me
 Buka menu **Manajemen User** pada navbar atas atau via URL `/admin/users`.
 
 - **Menambah User Baru:**
-  1. Klik tombol **+ Tambah User**.
-  2. Isi **Nama Lengkap**, **Username** (digunakan untuk login), **Email** (digunakan untuk menerima notifikasi email), **Department**, dan **Role**.
+  1. Klik tombol **+ Add New User**.
+  2. Isi **Nama Lengkap**, **Username** (digunakan untuk login), **Email** (digunakan untuk menerima notifikasi email), **Department**, **Gender** (`Male` / `Female`), dan **Role**.
   3. *(Opsional)* Isi password, atau biarkan kosong agar sistem memberikan password default `123456`.
-  4. Klik **Simpan**.
+  4. Klik **Save User**.
 
-- **Mengubah Data User & Email:**
+- **Mengubah Data User & Gender:**
   1. Pada tabel user, klik tombol **Edit** pada baris user yang ingin diubah.
-  2. Perbarui Nama, Username, Email, Department, atau Role.
-  3. Jika ingin mengubah password user, isi kolom **Password Baru** (atau kosongkan jika password tidak diubah).
-  4. Klik **Simpan Perubahan**.
+  2. Perbarui Nama, Username, Email, Department, Gender (`Male` / `Female`), atau Role.
+  3. Jika ingin mengubah password user, isi kolom **New Password** (atau kosongkan jika password tidak diubah).
+  4. Klik **Save Changes**.
 
 - **Reset Password User:**
   1. Jika pengguna lupa password, klik tombol **Reset PW** di baris user tersebut.
@@ -99,13 +106,12 @@ Buka menu **Manajemen User** pada navbar atas atau via URL `/admin/users`.
 Sistem menggunakan SMTP Laravel untuk mengirimkan email notifikasi.
 
 ### 1. Alur Pengiriman Email Notifikasi
-- **Pengajuan Baru Dibuat:** Email dikirimkan ke pengguna dengan role `Head of Department`, `Financial Controller`, dan `General Manager` yang telah memiliki alamat email terdaftar di Manajemen User.
+- **Pengajuan Baru Dibuat:** Email dikirimkan ke pengguna dengan role `Head of Department` sesuai departemen pengaju.
 - **Persetujuan HOD (Acknowledged):** Email notifikasi dikirimkan ke `Financial Controller` memberitahukan bahwa pengajuan telah disetujui HOD dan siap diperiksa.
-- **Persetujuan FC (Approved):** Email notifikasi dikirimkan ke `General Manager` memberitahukan bahwa pengajuan telah disetujui FC dan siap diotorisasi.
 
-### 2. Pengisian Email pada Manajemen User
+### 2. Pengisian Email & Gender pada Manajemen User
 > [!IMPORTANT]
-> Agar notifikasi email terkirim, pastikan akun user berwenang (**HOD**, **FC**, **GM**) telah memiliki alamat email yang valid yang diisikan di menu **Manajemen User**.
+> Agar notifikasi email terkirim dengan sebutan sapaan yang benar (`Mr.` / `Ms.`), pastikan akun user berwenang (**HOD**, **FC**, **GM**) telah memiliki alamat email dan pilihan **Gender** yang valid di menu **Manajemen User**.
 
 ### 3. Konfigurasi Mail pada File `.env`
 
@@ -180,7 +186,10 @@ Berikut adalah panduan langkah demi langkah untuk melakukan deploy aplikasi ini 
    - Di cPanel, buka **MySQL® Databases** → Buat database baru (misal: `user_entertainment`) dan buat user database dengan hak akses full.
    - Buka **phpMyAdmin** → Select database baru → Import file SQL database proyek Anda.
 
-5. **Konfigurasi File `.env`:**
+5. **Jalankan Migration Database (Gender Column):**
+   - Jika melakukan update dari versi lama, jalankan perintah migration atau tambahkan kolom `gender` (VARCHAR 255, default `'Male'`) pada tabel `users`.
+
+6. **Konfigurasi File `.env`:**
    - Edit file `.env` di folder proyek `/home/username/entertainment-app/.env`:
      ```ini
      APP_NAME="Entertainment Request"
@@ -207,7 +216,7 @@ Berikut adalah panduan langkah demi langkah untuk melakukan deploy aplikasi ini 
      MAIL_FROM_NAME="Hotel Gran Mahakam"
      ```
 
-6. **Set Hak Akses (Permissions):**
+7. **Set Hak Akses (Permissions):**
    - Pastikan folder `storage` dan `bootstrap/cache` memiliki permission `775` atau `755` agar aplikasi dapat menulis log dan cache.
 
 ---
@@ -300,10 +309,13 @@ Berikut adalah panduan langkah demi langkah untuk melakukan deploy aplikasi ini 
    - Cek kredensial SMTP di `.env` (Host, Port, Username, Password).
    - Periksa file log di `storage/logs/laravel.log` untuk melihat pesan galat pengiriman email.
 
-2. **Error Permission Denied pada Storage:**
+2. **Sapaan Email Notifikasi Menampilkan "Mr." Padahal Penerima Perempuan:**
+   - Buka menu **Manajemen User** (`/admin/users`) → Klik **Edit** pada akun pengguna → Ubah pilihan **Gender** menjadi `Female (Ms.)` → Klik **Save Changes**.
+
+3. **Error Permission Denied pada Storage:**
    - Jalankan `chmod -R 775 storage bootstrap/cache` di server.
 
-3. **Halaman Blank / 500 Internal Server Error:**
+4. **Halaman Blank / 500 Internal Server Error:**
    - Pastikan `php artisan key:generate` telah dijalankan.
    - Periksa versi PHP server (minimal PHP 8.1).
    - Cek `storage/logs/laravel.log` untuk membaca detail pesan error.

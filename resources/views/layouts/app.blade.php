@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26,11 +26,6 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body class="bg-gradient-to-b from-gray-100 to-gray-200 font-sans text-gray-800 min-h-screen flex flex-col">
-
-    <!-- Watermark Logo -->
-    <div class="pointer-events-none fixed inset-0 flex items-center justify-center z-0">
-        <img src="{{ asset('img/Logo Hotel Gran Mahakam.png') }}" alt="" onerror="this.style.display='none'" class="w-[100vmin] opacity-[0.50] select-none">
-    </div>
 
     @include('includes.header')
 

@@ -46,8 +46,64 @@ Route::middleware('auth')->group(function () {
         Route::put('/users/{id}', [AdminController::class, 'updateUser'])->name('users.update');
         Route::post('/users/{id}/reset-password', [AdminController::class, 'resetUserPassword'])->name('users.reset');
         Route::delete('/users/{id}', [AdminController::class, 'destroyUser'])->name('users.destroy');
-        
     });
+
+    // ===== EMAIL PREVIEW (DEV & VERIFICATION) =====
+    Route::get('/email-preview/new-request', function () {
+        $requestItem = \App\Models\EntertainmentRequest::with('user')->latest('id')->first();
+        if (!$requestItem) {
+            $requestItem = new \App\Models\EntertainmentRequest([
+                'id' => 1,
+                'request_no' => 'REQ/CS/09/26/0001',
+                'request_date' => date('Y-m-d'),
+                'company' => 'Sample Company',
+                'guest_name' => 'Sample Guest',
+                'department' => 'Legran',
+                'entertainer' => 'Sample Entertainer',
+                'status' => 'Pending',
+                'items_order' => "1. Executive Lounge Dinner for 4 Pax\n2. Fine Wine & Beverages Package",
+                'purpose' => 'Jamuan makan malam bersama klien.',
+            ]);
+        } else {
+            $requestItem = clone $requestItem;
+            $requestItem->status = 'Pending';
+        }
+
+        $hodUser = \App\Models\User::where('role', 'Head of Department')
+            ->where('department', $requestItem->department)
+            ->first();
+        $targetName = $hodUser ? $hodUser->name : ($requestItem->user ? $requestItem->user->name : 'Head of Department');
+        $targetGender = $hodUser ? ($hodUser->gender ?? 'Male') : 'Male';
+
+        return new \App\Mail\NewRequestMail($requestItem, $targetName, 'Head of Department', $targetGender);
+    })->name('email.preview.new');
+
+    Route::get('/email-preview/approval', function () {
+        $requestItem = \App\Models\EntertainmentRequest::with('user')->latest('id')->first();
+        if (!$requestItem) {
+            $requestItem = new \App\Models\EntertainmentRequest([
+                'id' => 1,
+                'request_no' => 'REQ/CS/09/26/0001',
+                'request_date' => date('Y-m-d'),
+                'company' => 'Sample Company',
+                'guest_name' => 'Sample Guest',
+                'department' => 'Legran',
+                'entertainer' => 'Sample Entertainer',
+                'status' => 'Acknowledged',
+                'items_order' => "1. Executive Lounge Dinner for 4 Pax\n2. Fine Wine & Beverages Package",
+                'purpose' => 'Jamuan makan malam bersama klien.',
+            ]);
+        } else {
+            $requestItem = clone $requestItem;
+            $requestItem->status = 'Acknowledged';
+        }
+
+        $fcUser = \App\Models\User::where('role', 'Financial Controller')->first();
+        $targetName = $fcUser ? $fcUser->name : 'Financial Controller';
+        $targetGender = $fcUser ? ($fcUser->gender ?? 'Male') : 'Male';
+
+        return new \App\Mail\ApprovalNotificationMail($requestItem, 'Financial Controller', 'approved by the Head of Department (HOD)', $targetName, $targetGender);
+    })->name('email.preview.approval');
         Route::get('/', function () {
         if (auth()->check() && auth()->user()->role === 'Admin') {
             return redirect()->route('admin.dashboard');

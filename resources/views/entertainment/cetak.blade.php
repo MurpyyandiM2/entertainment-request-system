@@ -28,6 +28,13 @@
         .rev { display: flex; flex-direction: column; gap: 10px; width: 100%; }
         .rev .field { display: flex; gap: 10px; align-items: center; width: 100%; }
         .rev .flabel { width: 130px; flex-shrink: 0; font-weight: bold; color: #1f4e79; padding-top: 0; }
+
+        /* Full width fields untuk Items Order & Purpose */
+        .full-field { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 10px; }
+        .full-field .field { display: flex; gap: 10px; width: 100%; }
+        .full-field .flabel { width: 110px; flex-shrink: 0; font-weight: bold; color: #1f4e79; padding-top: 5px; }
+        .full-field .fbox { flex: 1; padding: 4px 8px; min-height: 26px; }
+        .pre-line { white-space: pre-line; word-break: break-word; line-height: 1.35; }
         
         table.sign { width: 100%; border-collapse: collapse; }
         table.sign th { background: #1f4e79; color: #fff; border: 1px solid #000; padding: 5px 4px; font-size: 10.5px; }
@@ -57,9 +64,64 @@
         .btn.cetak { background: #1f4e79; }
         .btn.kembali { background: #c00000; }
         @media print {
-            body { background: #fff; padding: 0; }
+            body { background: #fff; padding: 0; color: #000; }
             .sheet { max-width: 100%; box-shadow: none; padding: 0; }
             .no-print { display: none; }
+
+            /* Tulisan Bar dibuat hitam pekat dengan background abu-abu terang dan border hitam */
+            .bar {
+                background: #f0f0f0 !important;
+                color: #000000 !important;
+                border: 1.5px solid #000000 !important;
+                font-weight: bold !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            /* Header Tabel Approval dibuat hitam pekat dengan background abu-abu terang dan border hitam */
+            table.sign th {
+                background: #f0f0f0 !important;
+                color: #000000 !important;
+                border: 1px solid #000000 !important;
+                font-weight: bold !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            /* Border sel tanda tangan tetap tegas */
+            table.sign td.space {
+                border: 1px solid #000000 !important;
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            table.sign td.date {
+                color: #000000 !important;
+            }
+
+            /* Pastikan teks header, label, dan border konsisten rapi saat print */
+            .head {
+                background: #f7f9fa !important;
+                border-bottom: 2.5px solid #000000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .head h1, .head p {
+                color: #000000 !important;
+            }
+            .flabel, table.mleft td.lbl {
+                color: #000000 !important;
+            }
+            table.mleft td {
+                border: 1px solid #000000 !important;
+            }
+            .boxed {
+                border: 1px solid #000000 !important;
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
         }
         @page { size: A4; margin: 12mm; }
     </style>
@@ -92,6 +154,12 @@
         // 4. Cost Control
         $ccUser = $item->recorded_by_user 
             ?? \App\Models\User::where('role', 'Cost Control')->first();
+
+        // Cek apakah masing-masing role telah melakukan aksi (Setuju / Tolak)
+        $hodActed = $item->acknowledged_at || ($item->status === 'Rejected' && !$item->acknowledged_at);
+        $fcActed  = $item->approved_at || ($item->status === 'Rejected' && $item->acknowledged_at && !$item->approved_at);
+        $gmActed  = $item->authorized_at || ($item->status === 'Rejected' && $item->approved_at && !$item->authorized_at);
+        $ccActed  = !empty($item->recorded_at);
     @endphp
 
     <div class="sheet">
@@ -115,19 +183,23 @@
         {{-- Field utama --}}
         <div class="fields">
             <div class="col">
-                <div class="field"><span class="flabel">Company</span><span class="fbox {{ $kosong($item->company) ? 'nobox' : 'boxed' }}">{{ $item->company }}</span></div>
+                <div class="field"><span class="flabel">Company / Client</span><span class="fbox {{ $kosong($item->company) ? 'nobox' : 'boxed' }}">{{ $item->company }}</span></div>
                 <div class="field"><span class="flabel">Guest Name</span><span class="fbox {{ $kosong($item->guest_name) ? 'nobox' : 'boxed' }}">{{ $item->guest_name }}</span></div>
                 <div class="field"><span class="flabel">Entertainer</span><span class="fbox {{ $kosong($item->entertainer) ? 'nobox' : 'boxed' }}">{{ $item->entertainer }}</span></div>
                 <div class="field"><span class="flabel">Date</span><span class="fbox {{ $kosong($item->date) ? 'nobox' : 'boxed' }}">{{ \Carbon\Carbon::parse($item->date)->format('d M Y') }}</span></div>
                 <div class="field"><span class="flabel">Place</span><span class="fbox {{ $kosong($item->place) ? 'nobox' : 'boxed' }}">{{ $item->place }}</span></div>
-                <div class="field"><span class="flabel">Items Order</span><span class="fbox tall boxed">{{ $item->items_order }}</span></div>
-                <div class="field"><span class="flabel">Purpose</span><span class="fbox tall boxed">{{ $item->purpose }}</span></div>
             </div>
             <div class="col">
                 <div class="field"><span class="flabel">No. of Person</span><span class="fbox {{ $kosong($item->no_person) ? 'nobox' : 'boxed' }}">{{ $item->no_person }}</span></div>
                 <div class="field"><span class="flabel">Department</span><span class="fbox {{ $kosong($item->department) ? 'nobox' : 'boxed' }}">{{ $item->department }}</span></div>
                 <div class="field"><span class="flabel">Time</span><span class="fbox {{ $kosong($item->time) ? 'nobox' : 'boxed' }}">{{ \Carbon\Carbon::parse($item->time)->format('H:i') }} WIB </span></div>
             </div>
+        </div>
+
+        {{-- Full Width Items Order & Purpose --}}
+        <div class="full-field">
+            <div class="field"><span class="flabel">Items Order</span><span class="fbox tall boxed pre-line">{{ $item->items_order ?? '-' }}</span></div>
+            <div class="field"><span class="flabel">Purpose</span><span class="fbox tall boxed pre-line">{{ $item->purpose }}</span></div>
         </div>
 
         {{-- Revenue & Budget Information --}}
@@ -167,40 +239,40 @@
                     <span class="sign-name">{{ $item->prepared_by_user->name ?? $item->user->name ?? '' }}</span>
                 </td>
                 <td class="space">
-                    <span class="sign-name">{{ $hodUser->name ?? '' }}</span>
+                    <span class="sign-name">{{ $hodActed ? ($hodUser->name ?? '') : '' }}</span>
                 </td>
                 <td class="space">
-                    <span class="sign-name">{{ $fcUser->name ?? '' }}</span>
+                    <span class="sign-name">{{ $fcActed ? ($fcUser->name ?? '') : '' }}</span>
                 </td>
                 <td class="space">
-                    <span class="sign-name">{{ $gmName }}</span>
+                    <span class="sign-name">{{ $gmActed ? $gmName : '' }}</span>
                 </td>
                 <td class="space">
-                    <span class="sign-name">{{ $ccUser->name ?? '' }}</span>
+                    <span class="sign-name">{{ $ccActed ? ($ccUser->name ?? '') : '' }}</span>
                 </td>
             </tr>
             <tr>
                 <td class="date">Date: {{ $item->created_at ? \Carbon\Carbon::parse($item->created_at)->format('d M Y H:i \W\I\B') : '' }}</td>
-                <td class="date">Date: {{ $item->acknowledged_at ? \Carbon\Carbon::parse($item->acknowledged_at)->format('d M Y H:i \W\I\B') : '' }}</td>
-                <td class="date">Date: {{ $item->approved_at ? \Carbon\Carbon::parse($item->approved_at)->format('d M Y H:i \W\I\B') : '' }}</td>
-                <td class="date">Date: {{ $item->authorized_at ? \Carbon\Carbon::parse($item->authorized_at)->format('d M Y H:i \W\I\B') : '' }}</td>
-                <td class="date">Date: {{ $item->recorded_at ? \Carbon\Carbon::parse($item->recorded_at)->format('d M Y H:i \W\I\B') : '' }}</td>
+                <td class="date">{{ $hodActed ? 'Date: ' . \Carbon\Carbon::parse($item->acknowledged_at ?? $item->updated_at)->format('d M Y H:i \W\I\B') : '' }}</td>
+                <td class="date">{{ $fcActed ? 'Date: ' . \Carbon\Carbon::parse($item->approved_at ?? $item->updated_at)->format('d M Y H:i \W\I\B') : '' }}</td>
+                <td class="date">{{ $gmActed ? 'Date: ' . \Carbon\Carbon::parse($item->authorized_at ?? $item->updated_at)->format('d M Y H:i \W\I\B') : '' }}</td>
+                <td class="date">{{ $ccActed ? 'Date: ' . \Carbon\Carbon::parse($item->recorded_at)->format('d M Y H:i \W\I\B') : '' }}</td>
             </tr>
         </table>
-        <p class="note">Isi inisial/nama dan tanggal pada kolom yang tersedia. Dokumen sah setelah persetujuan berjenjang.</p>
+        <p class="note">Enter initials/name and date in the columns provided. The document is valid after hierarchical approval.</p>
 
         {{-- Footer meta --}}
         <div class="foot">
-            Tanggal Pengajuan: {{ \Carbon\Carbon::parse($item->request_date)->format('d M Y') }} &nbsp;|&nbsp;
-            Dicetak pada: {{ now()->format('d M Y H:i') }} &nbsp;|&nbsp;
+            Submission Date: {{ \Carbon\Carbon::parse($item->request_date)->format('d M Y') }} &nbsp;|&nbsp;
+            Printed on: {{ now()->format('d M Y H:i') }} &nbsp;|&nbsp;
             Status: {{ $item->status }}
         </div>
     </div>
 
     {{-- Kontrol aplikasi --}}
     <div class="ctrl no-print">
-        <button onclick="window.print()" class="btn cetak">🖨️ CETAK / SIMPAN PDF</button>
-        <a href="{{ route('entertainment.show', $item->id) }}" class="btn kembali">← KEMBALI KE DETAIL</a>
+        <button onclick="window.print()" class="btn cetak">🖨️ PRINT / SAVE PDF</button>
+        <a href="{{ route('entertainment.show', $item->id) }}" class="btn kembali">← BACK TO DETAILS</a>
     </div>
 </body>
 </html>

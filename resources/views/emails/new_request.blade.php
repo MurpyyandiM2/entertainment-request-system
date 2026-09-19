@@ -1,75 +1,78 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <title>Pengajuan Entertainment Baru</title>
-    <style>
-        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f4f6f8; color: #333; margin: 0; padding: 20px; }
-        .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-        .header { background-color: #1f2937; color: #ffffff; padding: 24px; text-align: center; }
-        .header h1 { margin: 0; font-size: 20px; font-weight: bold; letter-spacing: 1px; }
-        .header p { margin: 4px 0 0; font-size: 12px; color: #9ca3af; }
-        .body { padding: 24px; }
-        .alert { background-color: #eff6ff; border-left: 4px solid #3b82f6; padding: 12px 16px; margin-bottom: 20px; border-radius: 4px; }
-        .alert p { margin: 0; font-size: 14px; color: #1e40af; }
-        table.details { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px; }
-        table.details td { padding: 8px 0; border-bottom: 1px solid #f3f4f6; }
-        table.details td.label { font-weight: bold; color: #6b7280; width: 40%; }
-        table.details td.value { color: #111827; }
-        .btn-container { text-align: center; margin: 28px 0 16px; }
-        .btn { display: inline-block; background-color: #1f2937; color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; }
-        .footer { background-color: #f9fafb; padding: 16px; text-align: center; font-size: 12px; color: #9ca3af; border-top: 1px solid #e5e7eb; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>HOTEL GRAN MAHAKAM</h1>
-            <p>ENTERTAINMENT REQUEST SYSTEM</p>
-        </div>
-        <div class="body">
-            <div class="alert">
-                <p><strong>Pemberitahuan Pengajuan Baru!</strong> Terdapat pengajuan Entertainment Request baru yang memerlukan tinjauan persetujuan.</p>
-            </div>
+@extends('emails.layout')
 
-            <table class="details">
-                <tr>
-                    <td class="label">No. Dokumen</td>
-                    <td class="value"><strong>{{ $requestItem->request_no }}</strong></td>
-                </tr>
-                <tr>
-                    <td class="label">Tanggal Pengajuan</td>
-                    <td class="value">{{ \Carbon\Carbon::parse($requestItem->request_date)->format('d M Y') }}</td>
-                </tr>
-                <tr>
-                    <td class="label">Company / Client</td>
-                    <td class="value">{{ $requestItem->company }}</td>
-                </tr>
-                <tr>
-                    <td class="label">Nama Tamu</td>
-                    <td class="value">{{ $requestItem->guest_name }}</td>
-                </tr>
-                <tr>
-                    <td class="label">Department</td>
-                    <td class="value">{{ $requestItem->department }}</td>
-                </tr>
-                <tr>
-                    <td class="label">Dibuat Oleh</td>
-                    <td class="value">{{ $requestItem->user->name ?? '-' }}</td>
-                </tr>
-                <tr>
-                    <td class="label">Status Saat Ini</td>
-                    <td class="value"><span style="background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold;">{{ $requestItem->status }}</span></td>
-                </tr>
-            </table>
+@section('title', 'New Request Notification - Hotel Gran Mahakam')
+@section('header_subtitle', 'Entertainment Request System')
 
-            <div class="btn-container">
-                <a href="{{ route('entertainment.show', $requestItem->id) }}" class="btn">Lihat Detail & Tanggapi Pengajuan</a>
-            </div>
-        </div>
-        <div class="footer">
-            <p>Email ini dikirim secara otomatis oleh Sistem Entertainment Request Hotel Gran Mahakam.<br>Mohon tidak membalas email ini.</p>
-        </div>
+@section('content')
+@php
+    $rawName = $targetName ?? 'Head of Department';
+    $gender = strtolower($targetGender ?? 'male');
+    $isFemale = ($gender === 'female' || $gender === 'wanita' || $gender === 'perempuan') || preg_match('/(ibu|bu|mrs|ms|miss|female|wanita)/i', $rawName);
+    $prefix = $isFemale ? 'Ms.' : 'Mr.';
+    $cleanName = preg_replace('/^(Mr\.|Mrs\.|Ms\.|Bpk\.|Bpk|Pak\.|Pak|Ibu\.|Ibu|Bu\.)\s+/i', '', $rawName);
+@endphp
+
+    <p style="font-size: 14px; color: #334155; line-height: 1.6; margin-bottom: 24px;">
+        Dear {{ $prefix }} <strong>{{ $cleanName }}</strong> ({{ $targetRole ?? 'Head of Department' }}),<br>
+        We kindly request your approval for the Entertainment Request submitted by <strong>{{ $requestItem->user ? $requestItem->user->name : ($requestItem->entertainer ?: 'Staff') }}</strong> with the following details:
+    </p>
+
+    <!-- Data Card Grid -->
+    <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px 16px; margin-bottom: 24px;">
+        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
+            <tr>
+                <td width="50%" style="padding: 8px 10px; vertical-align: top; width: 50%;">
+                    <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; font-weight: 600; display: block; margin-bottom: 3px;">Document No.</span>
+                    <span style="font-size: 14px; color: #0f172a; font-weight: 700; word-break: break-word;">{{ $requestItem->request_no }}</span>
+                </td>
+                <td width="50%" style="padding: 8px 10px; vertical-align: top; width: 50%;">
+                    <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; font-weight: 600; display: block; margin-bottom: 3px;">Request Date</span>
+                    <span style="font-size: 14px; color: #0f172a; font-weight: 600; word-break: break-word;">{{ \Carbon\Carbon::parse($requestItem->request_date)->format('d F Y') }}</span>
+                </td>
+            </tr>
+            <tr>
+                <td width="50%" style="padding: 8px 10px; vertical-align: top; width: 50%;">
+                    <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; font-weight: 600; display: block; margin-bottom: 3px;">Company / Client</span>
+                    <span style="font-size: 14px; color: #0f172a; font-weight: 600; word-break: break-word;">{{ $requestItem->company ?: '-' }}</span>
+                </td>
+                <td width="50%" style="padding: 8px 10px; vertical-align: top; width: 50%;">
+                    <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; font-weight: 600; display: block; margin-bottom: 3px;">Guest Name</span>
+                    <span style="font-size: 14px; color: #0f172a; font-weight: 600; word-break: break-word;">{{ $requestItem->guest_name }}</span>
+                </td>
+            </tr>
+            <tr>
+                <td width="50%" style="padding: 8px 10px; vertical-align: top; width: 50%;">
+                    <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; font-weight: 600; display: block; margin-bottom: 3px;">Department</span>
+                    <span style="font-size: 14px; color: #0f172a; font-weight: 600; word-break: break-word;">{{ $requestItem->department }}</span>
+                </td>
+                <td width="50%" style="padding: 8px 10px; vertical-align: top; width: 50%;">
+                    <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; font-weight: 600; display: block; margin-bottom: 3px;">Entertainer</span>
+                    <span style="font-size: 14px; color: #0f172a; font-weight: 600; word-break: break-word;">{{ $requestItem->entertainer ?: '-' }}</span>
+                </td>
+            </tr>
+            @if(!empty($requestItem->items_order))
+            <tr>
+                <td colspan="2" style="padding: 12px 10px 4px 10px;">
+                    <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; font-weight: 600; display: block; margin-bottom: 3px;">Items Order</span>
+                    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; font-size: 13px; color: #1e293b; margin-top: 4px; white-space: pre-line; line-height: 1.5; font-weight: 500;">{{ $requestItem->items_order }}</div>
+                </td>
+            </tr>
+            @endif
+            @if(!empty($requestItem->purpose))
+            <tr>
+                <td colspan="2" style="padding: 12px 10px 4px 10px;">
+                    <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; font-weight: 600; display: block; margin-bottom: 3px;">Purpose</span>
+                    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; font-size: 13px; color: #1e293b; margin-top: 4px; white-space: pre-line; line-height: 1.5; font-weight: 500;">{{ $requestItem->purpose }}</div>
+                </td>
+            </tr>
+            @endif
+        </table>
     </div>
-</body>
-</html>
+
+    <!-- Call To Action -->
+    <div style="text-align: center; margin: 28px 0 14px;">
+        <a href="{{ route('entertainment.show', $requestItem->id) }}" style="display: inline-block; background-color: #0f172a; color: #ffffff !important; text-decoration: none; padding: 14px 32px; border-radius: 6px; font-weight: 600; font-size: 14px; border: 1px solid #1e293b;">
+            Process Approval &rarr;
+        </a>
+    </div>
+@endsection

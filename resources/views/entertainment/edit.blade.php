@@ -4,7 +4,7 @@
 <div class="max-w-4xl mx-auto">
     <div class="mb-6">
         <h2 class="text-2xl font-bold text-gray-800 uppercase">Edit Entertainment Request {{ $item->request_no }}</h2>
-        <p class="text-sm text-gray-500 mt-1">Perbarui data pengajuan sebelum masuk alur persetujuan.</p>
+        <p class="text-sm text-gray-500 mt-1">Update request details before entering the approval workflow.</p>
     </div>
 
     @if(session('success'))
@@ -26,10 +26,10 @@
         @method('PUT')
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {{-- Company --}}
+            {{-- Company / Client (Optional) --}}
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Company / Client <span class="text-red-500">*</span></label>
-                <input type="text" name="company" value="{{ old('company', $item->company) }}" required class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Company / Client <span class="text-xs text-gray-400 font-normal">(Optional)</span></label>
+                <input type="text" name="company" value="{{ old('company', $item->company) }}" class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500" placeholder="Enter company or client name">
             </div>
 
             {{-- Guest Name --}}
@@ -76,31 +76,31 @@
                         id="timePickerEdit"
                         name="time" 
                         value="{{ old('time', $item->time) }}" 
-                        placeholder="Pilih waktu (WIB)"
+                        placeholder="Select time (WIB)"
                         required 
                         class="w-full border border-gray-300 bg-white p-2.5 pl-3 pr-10 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500 cursor-pointer">
                     <button type="button" 
                             onclick="document.getElementById('timePickerEdit').focus()"
                             class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 10 11-18 0 9 9 0 0118 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </button>
                 </div>
-                <p class="text-xs text-gray-500 mt-1">Format 24 jam (contoh: 14:30 WIB)</p>
+                <p class="text-xs text-gray-500 mt-1">24-hour format (e.g. 14:30 WIB)</p>
             </div>
         </div>
 
         {{-- Purpose --}}
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Purpose of Entertainment <span class="text-red-500">*</span></label>
-            <textarea name="purpose" rows="3" required class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500" placeholder="Jelaskan tujuan acara...">{{ old('purpose', $item->purpose) }}</textarea>
+            <textarea name="purpose" rows="3" required class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500" placeholder="Describe event purpose...">{{ old('purpose', $item->purpose) }}</textarea>
         </div>
 
         {{-- Items Order --}}
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Items Order</label>
-            <textarea name="items_order" rows="3" class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500" placeholder="Contoh: 2x Buffet, 1x Sound System...">{{ old('items_order', $item->items_order) }}</textarea>
+            <textarea name="items_order" rows="3" class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded focus:ring-2 focus:ring-gray-500" placeholder="e.g.: 2x Buffet, 1x Sound System...">{{ old('items_order', $item->items_order) }}</textarea>
         </div>
 
         {{-- Revenue Info --}}
@@ -132,11 +132,11 @@
         <div class="pt-4 flex justify-end items-center space-x-3">
             <a href="{{ route('entertainment.show', $item->id) }}" 
                class="px-6 py-3 bg-gray-200 text-gray-700 font-semibold rounded shadow hover:bg-gray-300 transition-all inline-block text-center no-underline">
-                Batal
+                Cancel
             </a>
             <button type="submit" 
                 class="px-8 py-3 bg-gray-800 text-white font-semibold rounded shadow hover:bg-gray-900 transition-all">
-                SIMPAN PERUBAHAN
+                SAVE CHANGES
             </button>
         </div>
     </form>

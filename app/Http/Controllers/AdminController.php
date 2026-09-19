@@ -9,19 +9,52 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
-    public function dashboard()
+    public function dashboard(Request $request)
     {
         $stats = [
-            'total'    => EntertainmentRequest::count(),
-            'menunggu' => EntertainmentRequest::whereIn('status', ['Pending', 'Acknowledged'])->count(),
-            'disetujui'=> EntertainmentRequest::whereIn('status', ['Approved', 'Authorized'])->count(),
-            'ditolak'  => EntertainmentRequest::where('status', 'Rejected')->count(),
-            'users'    => User::count(),
+            'total'        => EntertainmentRequest::whereIn('status', ['Pending', 'Acknowledged', 'Approved'])->count(),
+            'menunggu'     => EntertainmentRequest::where('status', 'Pending')->count(),
+            'acknowledged' => EntertainmentRequest::where('status', 'Acknowledged')->count(),
+            'disetujui'    => EntertainmentRequest::whereIn('status', ['Approved', 'Authorized'])->count(),
+            'ditolak'      => EntertainmentRequest::where('status', 'Rejected')->count(),
+            'users'        => User::count(),
         ];
 
-        $recentRequests = EntertainmentRequest::with('user')->latest()->take(8)->get();
+        $departments = EntertainmentRequest::select('department')
+            ->whereNotNull('department')
+            ->where('department', '!=', '')
+            ->distinct()
+            ->pluck('department');
 
-        return view('admin.dashboard', compact('stats', 'recentRequests'));
+        $statuses = ['Pending', 'Acknowledged', 'Approved', 'Authorized', 'Rejected'];
+
+        $filters = [
+            'department' => $request->input('department'),
+            'status'     => $request->input('status'),
+            'search'     => $request->input('search'),
+        ];
+
+        $query = EntertainmentRequest::with('user');
+
+        if (!empty($filters['department'])) {
+            $query->where('department', $filters['department']);
+        }
+        if (!empty($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+        if (!empty($filters['search'])) {
+            $search = $filters['search'];
+            $query->where(function ($q) use ($search) {
+                $q->where('request_no', 'like', "%{$search}%")
+                  ->orWhere('guest_name', 'like', "%{$search}%")
+                  ->orWhere('company', 'like', "%{$search}%")
+                  ->orWhere('department', 'like', "%{$search}%");
+            });
+        }
+
+        $recentRequests = $query->latest()->paginate(10)->withQueryString();
+
+        return view('admin.dashboard', compact('stats', 'departments', 'statuses', 'filters', 'recentRequests'));
     }
 
     public function users()
@@ -38,7 +71,8 @@ class AdminController extends Controller
             'email'      => 'nullable|email|max:255',
             'password'   => 'nullable|string|min:6',
             'role'       => 'required|in:staff,Head of Department,Financial Controller,General Manager,Cost Control,Admin',
-            'department' => 'required|string|max:255',
+            'department' => 'nullable|string|max:255',
+            'gender'     => 'required|in:Male,Female',
         ]);
 
         User::create([
@@ -47,10 +81,11 @@ class AdminController extends Controller
             'email'      => $validated['email'] ?? null,
             'password'   => Hash::make($validated['password'] ?? '123456'),
             'role'       => $validated['role'],
-            'department' => $validated['department'],
+            'department' => $validated['department'] ?? '',
+            'gender'     => $validated['gender'] ?? 'Male',
         ]);
 
-        return back()->with('success', 'User baru berhasil ditambahkan.');
+        return back()->with('success', 'New user has been created successfully.');
     }
 
     public function updateUser(Request $request, $id)
@@ -62,7 +97,8 @@ class AdminController extends Controller
             'username'   => 'required|string|max:255|unique:users,username,' . $id,
             'email'      => 'nullable|email|max:255',
             'role'       => 'required|in:staff,Head of Department,Financial Controller,General Manager,Cost Control,Admin',
-            'department' => 'required|string|max:255',
+            'department' => 'nullable|string|max:255',
+            'gender'     => 'required|in:Male,Female',
             'password'   => 'nullable|string|min:6',
         ]);
 
@@ -70,7 +106,8 @@ class AdminController extends Controller
         $user->username   = $validated['username'];
         $user->email      = $validated['email'] ?? null;
         $user->role       = $validated['role'];
-        $user->department = $validated['department'];
+        $user->department = $validated['department'] ?? '';
+        $user->gender     = $validated['gender'] ?? 'Male';
 
         if (!empty($validated['password'])) {
             $user->password = Hash::make($validated['password']);
@@ -78,7 +115,7 @@ class AdminController extends Controller
 
         $user->save();
 
-        return back()->with('success', 'Data user berhasil diperbarui.');
+        return back()->with('success', 'User data has been updated successfully.');
     }
 
     public function resetUserPassword($id)
@@ -87,7 +124,7 @@ class AdminController extends Controller
         $user->password = Hash::make('123456');
         $user->save();
 
-        return back()->with('success', "Password {$user->name} direset ke 123456.");
+        return back()->with('success', "Password for {$user->name} has been reset to default (123456).");
     }
 
     public function destroyUser($id)
@@ -95,11 +132,11 @@ class AdminController extends Controller
         $user = User::findOrFail($id);
 
         if ($user->id === auth()->id()) {
-            return back()->with('error', 'Anda tidak dapat menghapus akun sendiri.');
+            return back()->with('error', 'You cannot delete your own account.');
         }
 
         $user->delete();
 
-        return back()->with('success', 'User berhasil dihapus.');
+        return back()->with('success', 'User has been deleted successfully.');
     }
 }

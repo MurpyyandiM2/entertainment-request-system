@@ -18,24 +18,69 @@ class EntertainmentController extends Controller
 {
     public function index(Request $request)
     {
-        $search = $request->input('search');
+        $user = auth()->user();
+        $isGlobalViewer = in_array($user->role, ['Financial Controller', 'General Manager', 'Admin']);
 
-        $stats = [
-            'aktif'     => EntertainmentRequest::whereIn('status', ['Pending', 'Acknowledged', 'Approved'])->count(),
-            'disetujui' => EntertainmentRequest::where('status', 'Authorized')->count(),
-            'menunggu'  => EntertainmentRequest::where('status', 'Pending')->count(),
-            'ditolak'   => EntertainmentRequest::where('status', 'Rejected')->count(),
+        $statuses = ['Pending', 'Acknowledged', 'Approved', 'Authorized', 'Rejected'];
+
+        if ($isGlobalViewer) {
+            $departments = EntertainmentRequest::select('department')
+                ->whereNotNull('department')
+                ->where('department', '!=', '')
+                ->distinct()
+                ->orderBy('department')
+                ->pluck('department');
+            $selectedDepartment = $request->input('department');
+        } else {
+            $departments = collect([$user->department])->filter();
+            $selectedDepartment = $user->department;
+        }
+
+        $filters = [
+            'search'     => $request->input('search'),
+            'department' => $selectedDepartment,
+            'status'     => $request->input('status'),
         ];
 
-        $requests = EntertainmentRequest::with('user')
-            ->when($search, function ($query, $search) {
-                $query->where('company', 'like', "%{$search}%")
-                      ->orWhere('guest_name', 'like', "%{$search}%")
-                      ->orWhere('request_no', 'like', "%{$search}%")
-                      ->orWhere('department', 'like', "%{$search}%");
-            })->latest()->paginate(20);
+        $baseStatsQuery = EntertainmentRequest::query();
+        if (!$isGlobalViewer) {
+            $baseStatsQuery->where('department', $user->department);
+        }
 
-        return view('entertainment.index', compact('stats', 'requests', 'search'));
+        $stats = [
+            'total'        => (clone $baseStatsQuery)->whereIn('status', ['Pending', 'Acknowledged', 'Approved'])->count(),
+            'aktif'        => (clone $baseStatsQuery)->whereIn('status', ['Pending', 'Acknowledged', 'Approved'])->count(),
+            'menunggu'     => (clone $baseStatsQuery)->where('status', 'Pending')->count(),
+            'acknowledged' => (clone $baseStatsQuery)->where('status', 'Acknowledged')->count(),
+            'disetujui'    => (clone $baseStatsQuery)->whereIn('status', ['Approved', 'Authorized'])->count(),
+            'ditolak'      => (clone $baseStatsQuery)->where('status', 'Rejected')->count(),
+        ];
+
+        $query = EntertainmentRequest::with('user');
+
+        if (!$isGlobalViewer) {
+            $query->where('department', $user->department);
+        } elseif (!empty($filters['department'])) {
+            $query->where('department', $filters['department']);
+        }
+
+        if (!empty($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+
+        if (!empty($filters['search'])) {
+            $search = $filters['search'];
+            $query->where(function ($q) use ($search) {
+                $q->where('company', 'like', "%{$search}%")
+                  ->orWhere('guest_name', 'like', "%{$search}%")
+                  ->orWhere('request_no', 'like', "%{$search}%")
+                  ->orWhere('department', 'like', "%{$search}%");
+            });
+        }
+
+        $requests = $query->latest()->paginate(10)->withQueryString();
+
+        return view('entertainment.index', compact('stats', 'requests', 'filters', 'statuses', 'departments', 'isGlobalViewer'));
     }
 
     public function create()
@@ -58,7 +103,7 @@ class EntertainmentController extends Controller
 
         // ===== LANGKAH 2: Validasi =====
         $validated = $request->validate([
-            'company'           => 'required|string|max:255',
+            'company'           => 'nullable|string|max:255',
             'guest_name'        => 'required|string|max:255',
             'no_person'         => 'required|integer|min:1',
             'department'        => 'required|string|max:255',
@@ -77,26 +122,32 @@ class EntertainmentController extends Controller
         $validated['expected_revenue'] = (int) $validated['expected_revenue'];
         $validated['ytd_revenue'] = (int) $validated['ytd_revenue'];
         $validated['last_year_revenue'] = (int) $validated['last_year_revenue'];
+        $validated['company'] = $validated['company'] ?? '';
 
         // ===== LANGKAH 4: Generate nomor request =====
         $deptCodeMap = [
-            'Finance'          => 'FIN',
-            'Sales'            => 'RSM',
-            'Kitchen'          => 'FBP',
-            'Food & Beverage'  => 'FNB',
-            'Legran'           => 'LEG',
-            'Management'       => 'MGT',
-            'Human Resources'  => 'HRD',
-            'Engineering'      => 'ENG',
-            'Housekeeping'     => 'HSK',
-            'Front Office'     => 'FRO',
-            'Security'         => 'SEC',
-            'Purchasing'       => 'PUR',
-            'IT'               => 'ITD',
+            'Front Office'                    => 'FO',
+            'Sales & Marketing'               => 'RSM',
+            'Security'                        => 'SEC',
+            'Human Resources'                 => 'HRD',
+            'Executive Office'                => 'EO',
+            'Engineering'                     => 'PM',
+            'Housekeeping'                    => 'HK',
+            'Finance'                         => 'FIN',
+            'Food & Beverage Product/Kitchen' => 'FBP',
+            'Legran'                          => 'CS',
+            'Bar & Lounge'                    => 'LB',
+            'Room Service'                    => 'RS',
+            'Marketing Communication'         => 'PR',
+            // Fallback alias jika ada data lama
+            'Sales'                           => 'RSM',
+            'Kitchen'                         => 'FBP',
         ];
 
-        $userDept = auth()->user()->department;
-        $deptCode = $deptCodeMap[$userDept] ?? strtoupper(substr($userDept, 0, 3));
+        $userDept = auth()->user()->department ?? '';
+        $deptCode = !empty($userDept) 
+            ? ($deptCodeMap[$userDept] ?? strtoupper(substr($userDept, 0, 3))) 
+            : 'MGT';
         $bulan = date('m');
         $tahun = date('y');
 
@@ -123,42 +174,53 @@ class EntertainmentController extends Controller
 
         $newItem = EntertainmentRequest::create($validated);
 
-        // ===== NOTIFIKASI EMAIL PENGAJUAN BARU (HOD, FC, GM) =====
+        // ===== NOTIFIKASI EMAIL PENGAJUAN BARU (HOD SESUAI DEPARTEMEN SAJA) =====
         try {
-            $approverRoles = ['Head of Department', 'Financial Controller', 'General Manager'];
-            $recipientEmails = User::whereIn('role', $approverRoles)
-                ->whereNotNull('email')
+            $recipients = User::whereNotNull('email')
                 ->where('email', '!=', '')
-                ->pluck('email')
-                ->unique()
-                ->toArray();
+                ->where('role', 'Head of Department')
+                ->where('department', $newItem->department)
+                ->get();
 
-            if (!empty($recipientEmails)) {
-                Mail::to($recipientEmails)->send(new NewRequestMail($newItem));
+            foreach ($recipients as $recipient) {
+                Mail::to($recipient->email)->send(new NewRequestMail($newItem, $recipient->name, $recipient->role, $recipient->gender));
             }
         } catch (\Exception $e) {
             Log::error('Gagal mengirim email pengajuan baru: ' . $e->getMessage());
         }
 
         return redirect()->route('entertainment.create')
-            ->with('success', 'Pengajuan berhasil disimpan dengan nomor dokumen: ' . $validated['request_no']);
+            ->with('success', 'Request successfully submitted with document number: ' . $validated['request_no']);
     }
 
     public function show($id)
     {
-        $item = EntertainmentRequest::findOrFail($id);
+        $item = EntertainmentRequest::with('user')->findOrFail($id);
+        $user = auth()->user();
+        $isGlobalViewer = in_array($user->role, ['Financial Controller', 'General Manager', 'Admin']);
+
+        if (!$isGlobalViewer && $user->department !== $item->department) {
+            abort(403, 'Unauthorized access to request from another department.');
+        }
+
         $requiredRole = $this->requiredRole($item->status);
-        $isAdmin = auth()->user()->role === 'Admin';
+        $isAdmin = $user->role === 'Admin';
         return view('entertainment.show', compact('item', 'requiredRole', 'isAdmin'));
     }
 
     public function edit($id)
     {
         $item = EntertainmentRequest::findOrFail($id);
+        $user = auth()->user();
+        $isGlobalViewer = in_array($user->role, ['Financial Controller', 'General Manager', 'Admin']);
 
-            if ($item->status !== 'Pending' && auth()->user()->role !== 'Admin') {
+        if (!$isGlobalViewer && $user->department !== $item->department) {
+            abort(403, 'Unauthorized access to request from another department.');
+        }
+
+        if ($item->status !== 'Pending' && $user->role !== 'Admin') {
             return redirect()->route('entertainment.show', $item->id)
-                ->with('error', 'Dokumen yang sudah masuk alur approval tidak dapat diedit.');
+                ->with('error', 'Documents that have entered the approval workflow cannot be edited.');
         }
 
         return view('entertainment.edit', compact('item'));
@@ -170,7 +232,7 @@ class EntertainmentController extends Controller
 
         if ($item->status !== 'Pending' && auth()->user()->role !== 'Admin') {
             return redirect()->route('entertainment.show', $item->id)
-                ->with('error', 'Dokumen yang sudah masuk alur approval tidak dapat diedit.');
+                ->with('error', 'Documents that have entered the approval workflow cannot be edited.');
         }
 
         $cleanExpected = preg_replace('/[^0-9]/', '', $request->input('expected_revenue', '0'));
@@ -184,7 +246,7 @@ class EntertainmentController extends Controller
         ]);
 
         $validated = $request->validate([
-            'company'           => 'required|string|max:255',
+            'company'           => 'nullable|string|max:255',
             'guest_name'        => 'required|string|max:255',
             'no_person'         => 'required|integer|min:1',
             'department'        => 'required|string|max:255',
@@ -202,18 +264,36 @@ class EntertainmentController extends Controller
         $validated['expected_revenue'] = (int) $validated['expected_revenue'];
         $validated['ytd_revenue'] = (int) $validated['ytd_revenue'];
         $validated['last_year_revenue'] = (int) $validated['last_year_revenue'];
+        $validated['company'] = $validated['company'] ?? '';
 
         try {
             $date = Carbon::parse($request->date);
             $validated['date'] = $date->format('Y-m-d');
         } catch (\Exception $e) {
-            return back()->withErrors(['date' => 'Format tanggal tidak valid.'])->withInput();
+            return back()->withErrors(['date' => 'Invalid date format.'])->withInput();
         }
 
         $item->update($validated);
 
+        // Send email notification again to HOD if request is still Pending
+        if ($item->status === 'Pending') {
+            try {
+                $recipients = User::whereNotNull('email')
+                    ->where('email', '!=', '')
+                    ->where('role', 'Head of Department')
+                    ->where('department', $item->department)
+                    ->get();
+
+                foreach ($recipients as $recipient) {
+                    Mail::to($recipient->email)->send(new NewRequestMail($item, $recipient->name, $recipient->role, $recipient->gender));
+                }
+            } catch (\Exception $e) {
+                Log::error('Gagal mengirim email pengajuan revisi ke HOD: ' . $e->getMessage());
+            }
+        }
+
         return redirect()->route('entertainment.show', $item->id)
-            ->with('success', 'Perubahan data berhasil disimpan.');
+            ->with('success', 'Changes saved successfully and notification email re-sent to HOD.');
     }
 
     public function profile()
@@ -231,13 +311,13 @@ class EntertainmentController extends Controller
         $user = auth()->user();
 
         if (!Hash::check($validated['old_password'], $user->password)) {
-            return back()->withErrors(['old_password' => 'Password lama salah.']);
+            return back()->withErrors(['old_password' => 'Incorrect current password.']);
         }
 
         $user->password = Hash::make($validated['new_password']);
         $user->save();
 
-        return back()->with('success', 'Password berhasil diubah.');
+        return back()->with('success', 'Password changed successfully.');
     }
 
     public function resetPassword($id)
@@ -246,12 +326,19 @@ class EntertainmentController extends Controller
         $user->password = Hash::make('123456');
         $user->save();
 
-        return back()->with('success', "Password {$user->name} telah direset ke default (123456).");
+        return back()->with('success', "Password for {$user->name} has been reset to default (123456).");
     }
 
     public function cetak($id)
     {
         $item = EntertainmentRequest::findOrFail($id);
+        $user = auth()->user();
+        $isGlobalViewer = in_array($user->role, ['Financial Controller', 'General Manager', 'Admin']);
+
+        if (!$isGlobalViewer && $user->department !== $item->department) {
+            abort(403, 'Unauthorized access to request from another department.');
+        }
+
         return view('entertainment.cetak', compact('item'));
     }
 
@@ -272,7 +359,12 @@ class EntertainmentController extends Controller
 
         if ($user->role !== 'Admin' && $this->requiredRole($item->status) !== $user->role) {
             return redirect()->route('entertainment.show', $item->id)
-                ->with('error', 'Anda tidak memiliki wewenang. Tahap ini harus disetujui oleh: ' . $this->requiredRole($item->status));
+                ->with('error', 'You do not have authorization. This stage must be approved by: ' . $this->requiredRole($item->status));
+        }
+
+        if ($user->role === 'Head of Department' && $user->department !== $item->department) {
+            return redirect()->route('entertainment.show', $item->id)
+                ->with('error', 'You can only approve requests from your own department (' . $user->department . ').');
         }
 
         /* 
@@ -335,14 +427,13 @@ class EntertainmentController extends Controller
             // Notifikasi Email saat HOD menyetujui -> ke FC
             try {
                 if ($next === 'Acknowledged') {
-                    $fcEmails = User::where('role', 'Financial Controller')
+                    $fcUsers = User::where('role', 'Financial Controller')
                         ->whereNotNull('email')
                         ->where('email', '!=', '')
-                        ->pluck('email')
-                        ->toArray();
+                        ->get();
 
-                    if (!empty($fcEmails)) {
-                        Mail::to($fcEmails)->send(new ApprovalNotificationMail($item, 'Financial Controller', 'disetujui oleh Head of Department (HOD)'));
+                    foreach ($fcUsers as $fcUser) {
+                        Mail::to($fcUser->email)->send(new ApprovalNotificationMail($item, 'Financial Controller', 'approved by the Head of Department (HOD)', $fcUser->name, $fcUser->gender));
                     }
                 }
             } catch (\Exception $e) {
@@ -351,7 +442,7 @@ class EntertainmentController extends Controller
         }
 
         return redirect()->route('entertainment.show', $item->id)
-            ->with('success', 'Status dokumen diperbarui menjadi: ' . $item->status);
+            ->with('success', 'Document status updated to: ' . $item->status);
     }
 
     public function reject(Request $request, $id)
@@ -362,7 +453,7 @@ class EntertainmentController extends Controller
         $approvers = ['Head of Department', 'Financial Controller', 'General Manager', 'Admin'];
         if (!in_array($user->role, $approvers)) {
             return redirect()->route('entertainment.show', $item->id)
-                ->with('error', 'Hanya pejabat berwenang yang dapat menolak pengajuan.');
+                ->with('error', 'Only authorized personnel can reject this request.');
         }
 
         $validated = $request->validate([
@@ -374,7 +465,7 @@ class EntertainmentController extends Controller
         $item->save();
 
         return redirect()->route('entertainment.show', $item->id)
-            ->with('error', 'Pengajuan ditolak. Alasan: ' . $validated['rejection_reason']);
+            ->with('error', 'Request rejected. Reason: ' . $validated['rejection_reason']);
     }
 
     // ==========================================
@@ -383,17 +474,37 @@ class EntertainmentController extends Controller
 
     public function report(Request $request)
     {
+        $user = auth()->user();
+        $isGlobalViewer = in_array($user->role, ['Financial Controller', 'General Manager', 'Admin']);
+
         $statuses = ['Pending', 'Acknowledged', 'Approved', 'Authorized', 'Rejected'];
-        $departments = EntertainmentRequest::select('department')->distinct()->pluck('department');
+
+        if ($isGlobalViewer) {
+            $departments = EntertainmentRequest::select('department')
+                ->whereNotNull('department')
+                ->where('department', '!=', '')
+                ->distinct()
+                ->pluck('department');
+            $selectedDepartment = $request->input('department');
+        } else {
+            $departments = collect([$user->department])->filter();
+            $selectedDepartment = $user->department;
+        }
 
         $filters = [
             'status'     => $request->input('status'),
             'start_date' => $request->input('start_date'),
             'end_date'   => $request->input('end_date'),
-            'department' => $request->input('department'),
+            'department' => $selectedDepartment,
         ];
 
         $query = EntertainmentRequest::with(['user']);
+
+        if (!$isGlobalViewer) {
+            $query->where('department', $user->department);
+        } elseif (!empty($filters['department'])) {
+            $query->where('department', $filters['department']);
+        }
 
         if (!empty($filters['status'])) {
             $query->where('status', $filters['status']);
@@ -404,23 +515,31 @@ class EntertainmentController extends Controller
         if (!empty($filters['end_date'])) {
             $query->whereDate('request_date', '<=', $filters['end_date']);
         }
-        if (!empty($filters['department'])) {
-            $query->where('department', $filters['department']);
-        }
 
-        // Diubah menjadi 20 data per halaman
-        $requests = $query->orderBy('request_date', 'desc')->paginate(20);
+        $stats = [
+            'total'        => (clone $query)->whereIn('status', ['Pending', 'Acknowledged', 'Approved'])->count(),
+            'pending'      => (clone $query)->where('status', 'Pending')->count(),
+            'acknowledged' => (clone $query)->where('status', 'Acknowledged')->count(),
+            'approved'     => (clone $query)->whereIn('status', ['Approved', 'Authorized'])->count(),
+            'rejected'     => (clone $query)->where('status', 'Rejected')->count(),
+        ];
 
-        return view('entertainment.report', compact('statuses', 'departments', 'filters', 'requests'));
+        // 10 data per halaman dengan query string tetap terjaga
+        $requests = $query->orderBy('request_date', 'desc')->paginate(10)->withQueryString();
+
+        return view('entertainment.report', compact('statuses', 'departments', 'filters', 'requests', 'stats', 'isGlobalViewer'));
     }
 
     public function export(Request $request)
     {
+        $user = auth()->user();
+        $isGlobalViewer = in_array($user->role, ['Financial Controller', 'General Manager', 'Admin']);
+
         $filters = [
             'status'     => $request->input('status'),
             'start_date' => $request->input('start_date'),
             'end_date'   => $request->input('end_date'),
-            'department' => $request->input('department'),
+            'department' => $isGlobalViewer ? $request->input('department') : $user->department,
         ];
 
         $filename = 'Laporan_Entertainment_' . date('Y-m-d_His') . '.xlsx';
