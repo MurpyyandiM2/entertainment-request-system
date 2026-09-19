@@ -1,8 +1,7 @@
 # Entertainment Request System — Hotel Gran Mahakam
 **Internal Management System** — Digitalisasi form pengajuan entertainment hotel dengan alur persetujuan berjenjang dan notifikasi email otomatis.
 
-© 2026 Hotel Gran Mahakam. Dibuat oleh **Murpyyandi Muslih**. Hak cipta dilindungi undang-undang.
-
+© 2026 Hotel Gran Mahakam. Dibuat oleh **Murpyyandi Muslih**.
 ---
 
 ## 📋 Deskripsi Sistem
@@ -89,7 +88,7 @@ Buka menu **Manajemen User** pada navbar atas atau via URL `/admin/users`.
 
 - **Reset Password User:**
   1. Jika pengguna lupa password, klik tombol **Reset PW** di baris user tersebut.
-  2. Password pengguna akan direset secara otomatis menjadi `123456`.
+  2. Password pengguna akan direset secara otomatis menjadi ``.
 
 - **Menghapus User:**
   1. Klik tombol **Hapus** pada baris user (Anda tidak dapat menghapus akun Anda sendiri yang sedang terhubung).
