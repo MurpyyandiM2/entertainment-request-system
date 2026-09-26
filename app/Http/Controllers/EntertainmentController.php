@@ -229,8 +229,14 @@ class EntertainmentController extends Controller
     public function update(Request $request, $id)
     {
         $item = EntertainmentRequest::findOrFail($id);
+        $user = auth()->user();
+        $isGlobalViewer = in_array($user->role, ['Financial Controller', 'General Manager', 'Admin']);
 
-        if ($item->status !== 'Pending' && auth()->user()->role !== 'Admin') {
+        if (!$isGlobalViewer && $user->department !== $item->department) {
+            abort(403, 'Unauthorized access to request from another department.');
+        }
+
+        if ($item->status !== 'Pending' && $user->role !== 'Admin') {
             return redirect()->route('entertainment.show', $item->id)
                 ->with('error', 'Documents that have entered the approval workflow cannot be edited.');
         }
