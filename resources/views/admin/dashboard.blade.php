@@ -8,27 +8,27 @@
         <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
         <div class="absolute inset-0 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none opacity-40"></div>
 
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div class="max-w-2xl">
-                {{-- Live Administrative Status Pill --}}
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-xs font-medium text-slate-300 mb-3.5 tracking-wide shadow-xs">
-                    <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
-                    <span class="font-mono">{{ now()->format('l, d M Y') }}</span>
-                    <span class="text-slate-500">•</span>
-                    <span class="text-blue-300 font-semibold">Central Administration</span>
-                    <span class="text-slate-500">•</span>
-                    <span class="text-slate-300">System Admin Control</span>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-stretch md:justify-between gap-6">
+            <div class="max-w-2xl flex flex-col justify-between">
+                <div>
+                    {{-- Live Administrative Status Pill --}}
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-xs font-medium text-slate-300 mb-3.5 tracking-wide shadow-xs">
+                        <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+                        <span class="font-mono">{{ now()->format('l, d M Y') }}</span>
+                        <span class="text-slate-500">•</span>
+                        <span class="text-amber-300 font-semibold">{{ auth()->user()->department }}</span>
+                    </div>
+
+                    <h1 class="text-2xl md:text-3xl font-extrabold uppercase tracking-tight text-white leading-tight">
+                        Dashboard
+                    </h1>
+                    <p class="text-xs md:text-sm text-slate-300 mt-2 leading-relaxed">
+                        Welcome back, <strong class="text-white font-semibold">{{ auth()->user()->name }}</strong>. Oversee hotel-wide entertainment applications, manage cross-department approval pipelines, configure staff credentials, and audit operational compliance.
+                    </p>
                 </div>
 
-                <h1 class="text-2xl md:text-3xl font-extrabold uppercase tracking-tight text-white leading-tight">
-                    Dashboard
-                </h1>
-                <p class="text-xs md:text-sm text-slate-300 mt-2 leading-relaxed">
-                    Welcome back, <strong class="text-white font-semibold">{{ auth()->user()->name }}</strong>. Oversee hotel-wide entertainment applications, manage cross-department approval pipelines, configure staff credentials, and audit operational compliance.
-                </p>
-
                 {{-- Management User Button (Under Cross-Department) --}}
-                <div class="mt-4">
+                <div class="mt-5">
                     <a href="{{ route('admin.users') }}"
                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold uppercase tracking-wider shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-150 hover:-translate-y-0.5 active:scale-95">
                         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -39,9 +39,10 @@
                 </div>
             </div>
 
-            {{-- Hotel Gran Mahakam Crest Card --}}
-            <div class="shrink-0 bg-white/95 backdrop-blur-sm p-4 rounded-2xl shadow-xl border border-white/20 flex items-center justify-center transition-transform hover:scale-[1.02] duration-300">
-                <img src="{{ asset('img/Logo Hotel Gran Mahakam.png') }}" alt="Hotel Gran Mahakam Jakarta" class="h-20 md:h-22 w-auto object-contain">
+            {{-- Hotel Gran Mahakam Crest Card (Full Section Height) --}}
+            <div class="shrink-0 bg-white/95 backdrop-blur-sm p-5 md:p-6 rounded-2xl shadow-xl border border-white/20 flex flex-col items-center justify-center transition-transform hover:scale-[1.01] duration-300 w-full md:w-64 lg:w-72">
+                <img src="{{ asset('img/Logo Hotel Gran Mahakam.png') }}" alt="Hotel Gran Mahakam Jakarta" class="h-28 md:h-32 lg:h-36 w-auto max-h-full object-contain">
+                <p class="text-[10px] font-extrabold text-slate-800 uppercase tracking-widest mt-2 font-sans text-center">Hotel Gran Mahakam</p>
             </div>
         </div>
     </div>
@@ -120,7 +121,7 @@
             </div>
             <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-1.5 text-[11px] text-emerald-600 font-medium">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                <span>Authorized for payment</span>
+                <span>Authorized</span>
             </div>
         </div>
 

@@ -8,29 +8,30 @@
         <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
         <div class="absolute inset-0 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none opacity-40"></div>
 
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div class="max-w-2xl">
-                {{-- Live Status Pill --}}
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-xs font-medium text-slate-300 mb-3.5 tracking-wide shadow-xs">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span class="font-mono">{{ now()->format('l, d M Y') }}</span>
-                    <span class="text-slate-500">•</span>
-                    <span class="text-amber-300/90 font-semibold">{{ auth()->user()->department }}</span>
-                    <span class="text-slate-500">•</span>
-                    <span class="text-slate-300">{{ auth()->user()->role }}</span>
-                </div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-stretch md:justify-between gap-6">
+            <div class="max-w-2xl flex flex-col justify-between">
+                <div>
+                    {{-- Live Status Pill --}}
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-xs font-medium text-slate-300 mb-3.5 tracking-wide shadow-xs">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="font-mono">{{ now()->format('l, d M Y') }}</span>
+                        <span class="text-slate-500">•</span>
+                        <span class="text-amber-300 font-semibold">{{ auth()->user()->department }}</span>
+                    </div>
 
-                <h1 class="text-2xl md:text-3xl font-extrabold uppercase tracking-tight text-white leading-tight">
-                    Entertainment Request Directory
-                </h1>
-                <p class="text-xs md:text-sm text-slate-300 mt-2 leading-relaxed">
-                    Welcome back, <strong class="text-white font-semibold">{{ auth()->user()->name }}</strong>. Monitor multi-tiered approval workflows, inspect entertainment claims, and maintain department hospitality records in real time.
-                </p>
+                    <h1 class="text-2xl md:text-3xl font-extrabold uppercase tracking-tight text-white leading-tight">
+                        Entertainment Request Directory
+                    </h1>
+                    <p class="text-xs md:text-sm text-slate-300 mt-2 leading-relaxed">
+                        Welcome back, <strong class="text-white font-semibold">{{ auth()->user()->name }}</strong>. Monitor multi-tiered approval workflows, inspect entertainment claims, and maintain department hospitality records in real time.
+                    </p>
+                </div>
             </div>
 
-            {{-- Hotel Gran Mahakam Crest Card --}}
-            <div class="shrink-0 bg-white/95 backdrop-blur-sm p-4 rounded-2xl shadow-xl border border-white/20 flex items-center justify-center transition-transform hover:scale-[1.02] duration-300">
-                <img src="{{ asset('img/Logo Hotel Gran Mahakam.png') }}" alt="Hotel Gran Mahakam Jakarta" class="h-20 md:h-22 w-auto object-contain">
+            {{-- Hotel Gran Mahakam Crest Card (Full Section Height) --}}
+            <div class="shrink-0 bg-white/95 backdrop-blur-sm p-5 md:p-6 rounded-2xl shadow-xl border border-white/20 flex flex-col items-center justify-center transition-transform hover:scale-[1.01] duration-300 w-full md:w-64 lg:w-72">
+                <img src="{{ asset('img/Logo Hotel Gran Mahakam.png') }}" alt="Hotel Gran Mahakam Jakarta" class="h-28 md:h-32 lg:h-36 w-auto max-h-full object-contain">
+                <p class="text-[10px] font-extrabold text-slate-800 uppercase tracking-widest mt-2 font-sans text-center">Hotel Gran Mahakam</p>
             </div>
         </div>
     </div>

@@ -3,30 +3,16 @@
 @section('content')
 <div class="max-w-4xl mx-auto">
     {{-- ===== HEADER & BREADCRUMB ===== --}}
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <div>
-            <div class="inline-flex items-center gap-1.5 text-xs text-slate-500 mb-2 font-medium">
-                <a href="{{ route('entertainment.index') }}" class="hover:text-slate-900 transition flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-                    </svg>
-                    <span>Dashboard</span>
-                </a>
-                <span class="text-slate-400">/</span>
-                <span class="text-slate-900 font-semibold">New Application</span>
-            </div>
-            <h1 class="text-2xl font-extrabold text-slate-900 uppercase tracking-tight">Entertainment Request Form</h1>
-            <p class="text-xs text-slate-500 mt-1">Please fill in all required entertainment details (marked with <span class="text-rose-500 font-bold">*</span>) accurately.</p>
-        </div>
-        <div>
-            <a href="{{ route('entertainment.index') }}" 
-               class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200/80 shadow-xs hover:bg-slate-50 transition-all hover:-translate-y-0.5">
-                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-                </svg>
-                <span>Back to Dashboard</span>
+    <div class="mb-6">
+        <div class="inline-flex items-center gap-1.5 text-xs text-slate-500 mb-2 font-medium">
+            <a href="{{ route('entertainment.index') }}" class="hover:text-slate-900 transition">
+                Dashboard
             </a>
+            <span class="text-slate-400">/</span>
+            <span class="text-slate-900 font-semibold">New Application</span>
         </div>
+        <h1 class="text-2xl font-extrabold text-slate-900 uppercase tracking-tight">Entertainment Request Form</h1>
+        <p class="text-xs text-slate-500 mt-1">Please fill in all required entertainment details (marked with <span class="text-rose-500 font-bold">*</span>) accurately.</p>
     </div>
 
     @if(session('success'))
