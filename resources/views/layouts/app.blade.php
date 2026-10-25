@@ -30,11 +30,11 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/airbnb.css">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
-<body class="bg-gradient-to-b from-gray-50 via-slate-100 to-gray-200 font-sans text-gray-800 min-h-screen flex flex-col antialiased selection:bg-gray-900 selection:text-white">
+<body class="bg-gradient-to-b from-gray-50 via-slate-100 to-gray-200 font-sans text-gray-800 min-h-screen flex flex-col antialiased selection:bg-gray-900 selection:text-white overflow-x-hidden">
 
     @include('includes.header')
 
-    <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-6 py-8">
+    <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 md:py-8">
         @yield('content')
     </main>
 

@@ -1,216 +1,361 @@
 @extends('layouts.app')
 
 @section('content')
-    {{-- Header --}}
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+    {{-- ===== HEADER & EXCEL EXPORT ===== --}}
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-            <h2 class="text-2xl font-bold text-gray-800 uppercase">Entertainment Request Report</h2>
-            <p class="text-sm text-gray-500 mt-1">Comprehensive report of all entertainment requests and approval statuses.</p>
+            <div class="inline-flex items-center gap-1.5 text-xs text-gray-500 mb-1.5 font-medium">
+                <a href="{{ route('entertainment.index') }}" class="hover:text-gray-900 transition flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+                <span>/</span>
+                <span class="text-gray-900 font-semibold">Reports & Analytics</span>
+            </div>
+            <h1 class="text-2xl font-extrabold text-gray-900 uppercase tracking-tight">Entertainment Request Report</h1>
+            <p class="text-xs text-gray-500 mt-1">Audit trail, expenditure breakdown, and approval status across hotel departments.</p>
         </div>
-        <div class="flex items-center space-x-3">
+
+        <div class="flex items-center gap-2.5 shrink-0">
             <a href="{{ route('entertainment.index') }}"
-               class="px-4 py-2 bg-gray-800 text-white rounded hover:bg-gray-900 text-sm font-semibold">
-                ← Back
+               class="px-3.5 py-2.5 rounded-xl border border-gray-200/80 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold transition shadow-xs flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                <span>Back</span>
             </a>
+
             <form action="{{ route('entertainment.export') }}" method="GET">
                 <input type="hidden" name="status" value="{{ $filters['status'] }}">
                 <input type="hidden" name="department" value="{{ $filters['department'] }}">
                 <input type="hidden" name="start_date" value="{{ $filters['start_date'] }}">
                 <input type="hidden" name="end_date" value="{{ $filters['end_date'] }}">
                 <button type="submit"
-                        class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 text-sm font-semibold flex items-center">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-xs hover:shadow transition flex items-center gap-2">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
-                    Export Excel
+                    <span>Export Excel</span>
                 </button>
             </form>
         </div>
     </div>
 
-    {{-- Kartu Statistik dengan Ikon --}}
-    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-        {{-- Active Request --}}
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex items-center justify-between hover:shadow-md transition">
+    {{-- ===== KARTU RINGKASAN METRIK (5 CARDS) ===== --}}
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3.5 md:gap-4 mb-6">
+        {{-- Active Request (Spans full width on 2-col mobile, 1 col on desktop) --}}
+        <div class="col-span-2 lg:col-span-1 bg-white rounded-2xl shadow-xs border border-gray-200/80 p-4 md:p-5 flex items-start justify-between hover:border-gray-300 hover:shadow-md transition-all duration-200 hover:-translate-y-0.5">
             <div>
-                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Active Request</p>
-                <p class="text-3xl font-bold text-gray-800 mt-1">{{ $stats['total'] }}</p>
-                <p class="text-xs text-gray-400 mt-1">In progress</p>
+                <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Active Request</p>
+                <p class="text-3xl font-extrabold text-gray-900 mt-1 tabular-nums tracking-tight">{{ $stats['total'] }}</p>
+                <p class="text-[11px] text-gray-400 mt-1.5 flex items-center gap-1 font-medium">
+                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                    Total in pipeline
+                </p>
             </div>
-            <div class="w-12 h-12 rounded-lg bg-gray-800 text-white flex items-center justify-center">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
             </div>
         </div>
 
         {{-- New Request --}}
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex items-center justify-between hover:shadow-md transition">
+        <div class="bg-white rounded-2xl shadow-xs border border-gray-200/80 p-4 md:p-5 flex items-start justify-between hover:border-gray-300 hover:shadow-md transition-all duration-200 hover:-translate-y-0.5">
             <div>
-                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">New Request</p>
-                <p class="text-3xl font-bold text-orange-600 mt-1">{{ $stats['pending'] }}</p>
+                <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">New Request</p>
+                <p class="text-3xl font-extrabold text-amber-600 mt-1 tabular-nums tracking-tight">{{ $stats['pending'] }}</p>
+                <p class="text-[11px] text-amber-600 mt-1.5 flex items-center gap-1 font-medium">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                    Pending HOD
+                </p>
             </div>
-            <div class="w-12 h-12 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
             </div>
         </div>
 
         {{-- Acknowledged Request --}}
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex items-center justify-between hover:shadow-md transition">
+        <div class="bg-white rounded-2xl shadow-xs border border-gray-200/80 p-4 md:p-5 flex items-start justify-between hover:border-gray-300 hover:shadow-md transition-all duration-200 hover:-translate-y-0.5">
             <div>
-                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Acknowledged</p>
-                <p class="text-3xl font-bold text-blue-600 mt-1">{{ $stats['acknowledged'] }}</p>
+                <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Acknowledged</p>
+                <p class="text-3xl font-extrabold text-blue-600 mt-1 tabular-nums tracking-tight">{{ $stats['acknowledged'] }}</p>
+                <p class="text-[11px] text-blue-600 mt-1.5 flex items-center gap-1 font-medium">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                    Pending FC
+                </p>
             </div>
-            <div class="w-12 h-12 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
                 </svg>
             </div>
         </div>
 
-        {{-- Approved --}}
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex items-center justify-between hover:shadow-md transition">
+        {{-- Approved & Authorize --}}
+        <div class="bg-white rounded-2xl shadow-xs border border-gray-200/80 p-4 md:p-5 flex items-start justify-between hover:border-gray-300 hover:shadow-md transition-all duration-200 hover:-translate-y-0.5">
             <div>
-                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Approved & Authorize</p>
-                <p class="text-3xl font-bold text-green-600 mt-1">{{ $stats['approved'] }}</p>
+                <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Approved & Auth</p>
+                <p class="text-3xl font-extrabold text-emerald-600 mt-1 tabular-nums tracking-tight">{{ $stats['approved'] }}</p>
+                <p class="text-[11px] text-emerald-600 mt-1.5 flex items-center gap-1 font-medium">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    Disetujui
+                </p>
             </div>
-            <div class="w-12 h-12 rounded-lg bg-green-100 text-green-600 flex items-center justify-center">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
             </div>
         </div>
 
         {{-- Rejected --}}
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex items-center justify-between hover:shadow-md transition">
+        <div class="bg-white rounded-2xl shadow-xs border border-gray-200/80 p-4 md:p-5 flex items-start justify-between hover:border-gray-300 hover:shadow-md transition-all duration-200 hover:-translate-y-0.5">
             <div>
-                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Rejected</p>
-                <p class="text-3xl font-bold text-red-600 mt-1">{{ $stats['rejected'] }}</p>
+                <p class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Rejected</p>
+                <p class="text-3xl font-extrabold text-rose-600 mt-1 tabular-nums tracking-tight">{{ $stats['rejected'] }}</p>
+                <p class="text-[11px] text-rose-600 mt-1.5 flex items-center gap-1 font-medium">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                    Declined
+                </p>
             </div>
-            <div class="w-12 h-12 rounded-lg bg-red-100 text-red-600 flex items-center justify-center">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
             </div>
         </div>
     </div>
 
-    {{-- Filter Data --}}
-    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5 mb-6">
-        <form method="GET" action="{{ route('entertainment.report') }}" class="grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
-            <div>
-                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Status</label>
-                <select name="status" class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded text-sm focus:ring-2 focus:ring-gray-500">
-                    <option value="">All Statuses</option>
-                    @foreach($statuses as $status)
-                        <option value="{{ $status }}" {{ $filters['status'] == $status ? 'selected' : '' }}>{{ $status }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Department</label>
-                @if($isGlobalViewer)
-                    <select name="department" class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded text-sm focus:ring-2 focus:ring-gray-500">
-                        <option value="">All Departments</option>
-                        @foreach($departments as $dept)
-                            <option value="{{ $dept }}" {{ $filters['department'] == $dept ? 'selected' : '' }}>{{ $dept }}</option>
+    {{-- ===== FILTER BAR ===== --}}
+    <div class="bg-white rounded-2xl shadow-xs border border-gray-200/80 p-3.5 md:p-4 mb-6">
+        <form method="GET" action="{{ route('entertainment.report') }}" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            {{-- Status --}}
+            <div class="md:col-span-3">
+                <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Status</label>
+                <div class="relative">
+                    <select name="status" class="w-full appearance-none pl-3.5 pr-8 py-2.5 bg-slate-50/60 hover:bg-slate-50 focus:bg-white border border-gray-200 rounded-xl text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition font-medium cursor-pointer">
+                        <option value="">All Statuses</option>
+                        @foreach($statuses as $status)
+                            <option value="{{ $status }}" {{ $filters['status'] == $status ? 'selected' : '' }}>{{ $status }}</option>
                         @endforeach
                     </select>
+                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-400">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Department --}}
+            <div class="md:col-span-3">
+                <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Department</label>
+                @if($isGlobalViewer)
+                    <div class="relative">
+                        <select name="department" class="w-full appearance-none pl-3.5 pr-8 py-2.5 bg-slate-50/60 hover:bg-slate-50 focus:bg-white border border-gray-200 rounded-xl text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition font-medium cursor-pointer">
+                            <option value="">All Departments</option>
+                            @foreach($departments as $dept)
+                                <option value="{{ $dept }}" {{ $filters['department'] == $dept ? 'selected' : '' }}>{{ $dept }}</option>
+                            @endforeach
+                        </select>
+                        <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-400">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                    </div>
                 @else
-                    <input type="text" value="{{ $filters['department'] ?? auth()->user()->department }}" class="w-full border border-gray-200 bg-gray-100 p-2.5 rounded text-sm text-gray-600 cursor-not-allowed" readonly>
-                    <input type="hidden" name="department" value="{{ $filters['department'] ?? auth()->user()->department }}">
+                    <div class="relative">
+                        <input type="text" value="{{ auth()->user()->department }}" class="w-full pl-3.5 pr-8 py-2.5 bg-gray-100/80 border border-gray-200 rounded-xl text-xs text-gray-600 font-semibold cursor-not-allowed" readonly title="Locked to your department">
+                        <input type="hidden" name="department" value="{{ auth()->user()->department }}">
+                        <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-400">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                        </div>
+                    </div>
                 @endif
             </div>
 
-            <div>
-                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Start Date</label>
+            {{-- Date Range Start --}}
+            <div class="md:col-span-2">
+                <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Start Date</label>
                 <input type="date" name="start_date" value="{{ $filters['start_date'] }}"
-                       class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded text-sm focus:ring-2 focus:ring-gray-500">
+                       class="w-full px-3 py-2.5 bg-slate-50/60 hover:bg-slate-50 focus:bg-white border border-gray-200 rounded-xl text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition font-medium">
             </div>
 
-            <div>
-                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">End Date</label>
+            {{-- Date Range End --}}
+            <div class="md:col-span-2">
+                <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">End Date</label>
                 <input type="date" name="end_date" value="{{ $filters['end_date'] }}"
-                       class="w-full border border-gray-300 bg-gray-50 p-2.5 rounded text-sm focus:ring-2 focus:ring-gray-500">
+                       class="w-full px-3 py-2.5 bg-slate-50/60 hover:bg-slate-50 focus:bg-white border border-gray-200 rounded-xl text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition font-medium">
             </div>
 
-            <div class="md:col-span-2 flex space-x-2">
-                <button type="submit"
-                        class="flex-1 px-4 py-2.5 bg-gray-800 text-white rounded hover:bg-gray-900 text-sm font-semibold">
-                    Apply Filter
+            {{-- Filter & Reset Actions --}}
+            <div class="md:col-span-2 flex items-center gap-2">
+                <button type="submit" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 bg-gray-900 hover:bg-black text-white rounded-xl text-xs font-semibold transition shadow-xs hover:shadow">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                    </svg>
+                    <span>Filter</span>
                 </button>
-                <a href="{{ route('entertainment.report') }}"
-                   class="px-4 py-2.5 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 text-sm font-semibold">
-                    Reset
-                </a>
+                @if($filters['status'] || $filters['department'] || $filters['start_date'] || $filters['end_date'])
+                    <a href="{{ route('entertainment.report') }}"
+                       class="py-2.5 px-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1"
+                       title="Reset Filters">
+                        <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                        <span>Reset</span>
+                    </a>
+                @endif
             </div>
         </form>
     </div>
 
-    {{-- Tabel Data --}}
-    <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+    {{-- ===== TABEL LAPORAN ===== --}}
+    <div class="bg-white rounded-2xl shadow-xs border border-gray-200/80 overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50">
+            <table class="w-full divide-y divide-gray-200/80 table-auto">
+                <thead class="bg-slate-50/80 border-b border-gray-200/80">
                     <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Document No.</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Company / Guest</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created By</th>
-                        <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                        <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                        <th scope="col" class="px-4 py-3.5 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Document No.</th>
+                        <th scope="col" class="px-3 py-3.5 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Date</th>
+                        <th scope="col" class="px-4 py-3.5 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Company / Guest</th>
+                        <th scope="col" class="px-3 py-3.5 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Department</th>
+                        <th scope="col" class="px-3 py-3.5 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Created By</th>
+                        <th scope="col" class="px-3 py-3.5 text-center text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                        <th scope="col" class="px-4 py-3.5 text-right text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Action</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-200">
+                <tbody class="divide-y divide-gray-100 bg-white">
                     @forelse($requests as $req)
-                        <tr class="hover:bg-gray-50 transition">
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-800">{{ $req->request_no }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ \Carbon\Carbon::parse($req->request_date)->format('d M Y') }}</td>
-                            <td class="px-6 py-4 text-sm">
-                                <div class="font-semibold text-gray-800">{{ $req->company ?: '-' }}</div>
-                                <div class="text-xs text-gray-500">{{ $req->guest_name }}</div>
-                            </td>
-                            <td class="px-6 py-4 text-sm text-gray-500">{{ $req->department }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{{ $req->user->name ?? '-' }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-center">
-                                @php
-                                    $colors = [
-                                        'Pending'      => 'bg-amber-100 text-amber-800',
-                                        'Acknowledged' => 'bg-blue-100 text-blue-800',
-                                        'Approved'     => 'bg-green-100 text-green-800',
-                                        'Authorized'   => 'bg-purple-100 text-purple-800',
-                                        'Rejected'     => 'bg-red-100 text-red-800',
-                                    ];
-                                    $color = $colors[$req->status] ?? 'bg-gray-100 text-gray-800';
-                                @endphp
-                                <span class="px-2.5 py-1 inline-flex text-xs leading-4 font-semibold rounded-full {{ $color }}">
-                                    {{ $req->status }}
+                        <tr class="hover:bg-slate-50/70 transition-colors duration-150">
+                            {{-- Document No --}}
+                            <td class="px-4 py-3.5 whitespace-nowrap">
+                                <span class="font-mono text-xs font-semibold text-gray-900 bg-gray-100/90 px-2.5 py-1 rounded-lg border border-gray-200/70 inline-flex items-center gap-1.5">
+                                    <svg class="w-3 h-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                                    </svg>
+                                    {{ $req->request_no }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-center text-sm">
-                                <a href="{{ route('entertainment.show', $req->id) }}" class="text-blue-600 hover:text-blue-800 hover:underline">Detail</a>
+
+                            {{-- Date --}}
+                            <td class="px-3 py-3.5 whitespace-nowrap text-xs font-medium text-gray-600 tabular-nums">
+                                {{ \Carbon\Carbon::parse($req->request_date)->format('d M Y') }}
+                            </td>
+
+                            {{-- Company / Guest --}}
+                            <td class="px-4 py-3.5 text-xs text-gray-700">
+                                <div class="font-semibold text-gray-900 leading-snug">{{ $req->company ?: '—' }}</div>
+                                <div class="text-[11px] text-gray-500 flex items-center gap-1 mt-0.5 font-normal">
+                                    <svg class="w-3 h-3 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                    </svg>
+                                    <span>{{ $req->guest_name }}</span>
+                                </div>
+                            </td>
+
+                            {{-- Department --}}
+                            <td class="px-3 py-3.5 whitespace-nowrap text-xs">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-gray-100 text-gray-700 border border-gray-200/60">
+                                    {{ $req->department }}
+                                </span>
+                            </td>
+
+                            {{-- Created By --}}
+                            <td class="px-3 py-3.5 whitespace-nowrap text-xs font-medium text-gray-700">
+                                {{ $req->user->name ?? '—' }}
+                            </td>
+
+                            {{-- Status with Dot Indicator --}}
+                            <td class="px-3 py-3.5 whitespace-nowrap text-center">
+                                @if($req->status === 'Pending')
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/70">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                                        Pending
+                                    </span>
+                                @elseif($req->status === 'Acknowledged')
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/70">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                                        Acknowledged
+                                    </span>
+                                @elseif($req->status === 'Approved')
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        Approved
+                                    </span>
+                                @elseif($req->status === 'Authorized')
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200/70">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+                                        Authorized
+                                    </span>
+                                @elseif($req->status === 'Rejected')
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/70">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                        Rejected
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
+                                        {{ $req->status }}
+                                    </span>
+                                @endif
+                            </td>
+
+                            {{-- Actions --}}
+                            <td class="px-4 py-3.5 whitespace-nowrap text-right text-xs font-medium">
+                                <a href="{{ route('entertainment.show', $req->id) }}" 
+                                   class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors duration-150"
+                                   title="View details">
+                                    <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                    <span>Detail</span>
+                                </a>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-6 py-10 text-center text-sm text-gray-500 italic">
-                                No data matches the selected filter.
+                            <td colspan="7" class="px-6 py-12 text-center">
+                                <div class="w-12 h-12 rounded-2xl bg-gray-100 text-gray-400 mx-auto flex items-center justify-center mb-3">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                    </svg>
+                                </div>
+                                <h3 class="text-sm font-semibold text-gray-800">No report records found</h3>
+                                <p class="text-xs text-gray-500 max-w-sm mx-auto mt-1">
+                                    No requests matched the specified date range and department filters.
+                                </p>
+                                @if($filters['status'] || $filters['department'] || $filters['start_date'] || $filters['end_date'])
+                                    <div class="mt-3">
+                                        <a href="{{ route('entertainment.report') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-gray-900 hover:text-black underline">
+                                            Reset filters
+                                        </a>
+                                    </div>
+                                @endif
                             </td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
+    </div>
 
-        @if($requests->hasPages())
-            <div class="px-6 py-4 border-t border-gray-200 bg-gray-50">
-                {{ $requests->links() }}
-            </div>
-        @endif
+    {{-- ===== PAGINATION & COUNT INFO ===== --}}
+    <div class="mt-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-gray-500 px-1">
+        <div>
+            Showing <span class="font-semibold text-gray-800">{{ $requests->firstItem() ?? 0 }}</span> to <span class="font-semibold text-gray-800">{{ $requests->lastItem() ?? 0 }}</span> of <span class="font-semibold text-gray-800">{{ $requests->total() }}</span> filtered reports
+        </div>
+        <div>
+            {{ $requests->links() }}
+        </div>
     </div>
 @endsection
