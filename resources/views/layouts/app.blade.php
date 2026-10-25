@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Entertainment Request System</title>
     
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -12,8 +17,8 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        serif: ['Arial', 'Helvetica', 'sans-serif'],
-                        sans: ['Arial', 'Helvetica', 'sans-serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
                     }
                 }
             }
@@ -25,7 +30,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/airbnb.css">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
-<body class="bg-gradient-to-b from-gray-100 to-gray-200 font-sans text-gray-800 min-h-screen flex flex-col">
+<body class="bg-gradient-to-b from-gray-50 via-slate-100 to-gray-200 font-sans text-gray-800 min-h-screen flex flex-col antialiased selection:bg-gray-900 selection:text-white">
 
     @include('includes.header')
 
