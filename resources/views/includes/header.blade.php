@@ -1,4 +1,4 @@
-<header class="sticky top-0 z-30 bg-gray-100/90 backdrop-blur-md border-b border-gray-200/50 transition duration-200">
+<header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80 transition duration-200">
     <div class="w-full px-4 sm:px-6 py-3 flex items-center justify-between">
 
         @auth

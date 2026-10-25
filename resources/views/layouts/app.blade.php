@@ -126,7 +126,7 @@
         }
     </style>
 </head>
-<body class="bg-gradient-to-b from-gray-50 via-slate-100 to-gray-200 font-sans text-gray-800 min-h-screen flex flex-col antialiased selection:bg-gray-900 selection:text-white overflow-x-hidden">
+<body class="bg-slate-50/80 font-sans text-slate-800 min-h-screen flex flex-col antialiased selection:bg-slate-900 selection:text-white overflow-x-hidden">
 
     @include('includes.header')
 
