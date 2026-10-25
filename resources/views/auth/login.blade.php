@@ -12,18 +12,14 @@
             <div class="relative z-10">
                 {{-- Header & Crest --}}
                 <div class="text-center mb-7">
-                    <div class="inline-flex items-center justify-center p-3 rounded-2xl bg-slate-50 border border-slate-100 shadow-2xs mb-4">
-                        <img src="{{ asset('img/Logo Hotel Gran Mahakam.png') }}" alt="Hotel Gran Mahakam" class="h-16 w-auto object-contain">
-                    </div>
-                    <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-slate-100 text-[11px] font-semibold text-slate-700 border border-slate-200/60 mb-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                        <span>Internal Portal</span>
+                    <div class="inline-flex items-center justify-center p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 shadow-xs mb-4">
+                        <img src="{{ asset('img/Logo Hotel Gran Mahakam.png') }}" alt="Hotel Gran Mahakam" class="h-20 md:h-22 w-auto object-contain">
                     </div>
                     <h1 class="text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight uppercase">
                         Entertainment System
                     </h1>
                     <p class="text-xs text-slate-500 mt-1">
-                        Hotel Gran Mahakam Jakarta — Secure Authentication
+                        Hotel Gran Mahakam Jakarta
                     </p>
                 </div>
 
