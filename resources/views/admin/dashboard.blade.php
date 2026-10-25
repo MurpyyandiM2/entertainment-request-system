@@ -39,10 +39,9 @@
                 </div>
             </div>
 
-            {{-- Hotel Gran Mahakam Crest Card (Full Section Height) --}}
-            <div class="shrink-0 bg-white/95 backdrop-blur-sm p-5 md:p-6 rounded-2xl shadow-xl border border-white/20 flex flex-col items-center justify-center transition-transform hover:scale-[1.01] duration-300 w-full md:w-64 lg:w-72">
-                <img src="{{ asset('img/Logo Hotel Gran Mahakam.png') }}" alt="Hotel Gran Mahakam Jakarta" class="h-28 md:h-32 lg:h-36 w-auto max-h-full object-contain">
-                <p class="text-[10px] font-extrabold text-slate-800 uppercase tracking-widest mt-2 font-sans text-center">Hotel Gran Mahakam</p>
+            {{-- Hotel Gran Mahakam Crest Card --}}
+            <div class="shrink-0 bg-white/95 backdrop-blur-sm p-4 md:p-5 rounded-2xl shadow-lg border border-white/20 flex items-center justify-center transition-transform hover:scale-[1.01] duration-300 w-full md:w-52 lg:w-60">
+                <img src="{{ asset('img/Logo Hotel Gran Mahakam.png') }}" alt="Hotel Gran Mahakam Jakarta" class="h-16 md:h-20 lg:h-22 w-auto max-h-full object-contain">
             </div>
         </div>
     </div>
@@ -64,7 +63,7 @@
             </div>
             <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
                 <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                <span>Hotel-wide active claims</span>
+                <span>Active Submission</span>
             </div>
         </div>
 
@@ -140,7 +139,7 @@
             </div>
             <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-1.5 text-[11px] text-rose-600 font-medium">
                 <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                <span>Declined by reviewer</span>
+                <span>Declined</span>
             </div>
         </div>
     </div>

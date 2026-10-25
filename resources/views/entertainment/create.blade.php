@@ -5,10 +5,6 @@
     {{-- ===== HEADER & BREADCRUMB ===== --}}
     <div class="mb-6">
         <div class="inline-flex items-center gap-1.5 text-xs text-slate-500 mb-2 font-medium">
-            <a href="{{ route('entertainment.index') }}" class="hover:text-slate-900 transition">
-                Dashboard
-            </a>
-            <span class="text-slate-400">/</span>
             <span class="text-slate-900 font-semibold">New Application</span>
         </div>
         <h1 class="text-2xl font-extrabold text-slate-900 uppercase tracking-tight">Entertainment Request Form</h1>

@@ -25,10 +25,6 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 md:p-6 rounded-3xl shadow-xs border border-slate-200/80">
         <div>
             <div class="inline-flex items-center gap-2 text-xs text-slate-500 mb-2 font-medium">
-                <a href="{{ route('entertainment.index') }}" class="hover:text-slate-900 transition">
-                    Dashboard
-                </a>
-                <span class="text-slate-400">/</span>
                 <span class="text-slate-900 font-semibold">Request Details</span>
             </div>
             <div class="flex flex-wrap items-center gap-3">
