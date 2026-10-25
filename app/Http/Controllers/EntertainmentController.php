@@ -326,15 +326,6 @@ class EntertainmentController extends Controller
         return back()->with('success', 'Password changed successfully.');
     }
 
-    public function resetPassword($id)
-    {
-        $user = User::findOrFail($id);
-        $user->password = Hash::make('123456');
-        $user->save();
-
-        return back()->with('success', "Password for {$user->name} has been reset to default (123456).");
-    }
-
     public function cetak($id)
     {
         $item = EntertainmentRequest::findOrFail($id);
@@ -460,6 +451,16 @@ class EntertainmentController extends Controller
         if (!in_array($user->role, $approvers)) {
             return redirect()->route('entertainment.show', $item->id)
                 ->with('error', 'Only authorized personnel can reject this request.');
+        }
+
+        if ($user->role === 'Head of Department' && $user->department !== $item->department) {
+            return redirect()->route('entertainment.show', $item->id)
+                ->with('error', 'You can only reject requests from your own department (' . $user->department . ').');
+        }
+
+        if (in_array($item->status, ['Authorized', 'Rejected'])) {
+            return redirect()->route('entertainment.show', $item->id)
+                ->with('error', 'This request has already been finalized and cannot be rejected.');
         }
 
         $validated = $request->validate([
