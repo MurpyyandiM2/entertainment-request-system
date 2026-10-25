@@ -13,10 +13,6 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware('auth')->group(function () {
 
-    Route::get('/', function () {
-        return redirect()->route('entertainment.index');
-    });
-
     // ===== PROFILE =====
     Route::get('/profile', [EntertainmentController::class, 'profile'])->name('profile');
     Route::post('/profile/password', [EntertainmentController::class, 'updatePassword'])->name('profile.password');
