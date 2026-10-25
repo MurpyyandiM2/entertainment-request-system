@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Laravel-9.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 9" />
-  <img src="https://img.shields.io/badge/PHP-%3E%3D8.1-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.1" />
+  <img src="https://img.shields.io/badge/Laravel-13.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 13" />
+  <img src="https://img.shields.io/badge/PHP-8.5-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.5" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
   <img src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
   <img src="https://img.shields.io/badge/Security-Hardened-22c55e?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Security Hardened" />
@@ -133,7 +133,7 @@ Aplikasi telah melalui proses audit keamanan menyeluruh dan mematuhi standar kea
 
 ## 🚀 Teknologi yang Digunakan
 
-- **Backend:** Laravel 9 (PHP >= 8.1)
+- **Backend:** Laravel 13 (PHP 8.5)
 - **Database:** MySQL / MariaDB
 - **Frontend & Styling:** Tailwind CSS, Custom Glassmorphism UI, Blade Templates
 - **Autentikasi:** Laravel Auth dengan Username & Bcrypt Password Hashing
