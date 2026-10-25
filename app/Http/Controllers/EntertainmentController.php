@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 use App\Mail\NewRequestMail;
 use App\Mail\ApprovalNotificationMail;
 use App\Exports\EntertainmentRequestsExport;
@@ -151,20 +152,6 @@ class EntertainmentController extends Controller
         $bulan = date('m');
         $tahun = date('y');
 
-        $lastRequest = EntertainmentRequest::where('department', $userDept)
-            ->whereMonth('request_date', $bulan)
-            ->whereYear('request_date', date('Y'))
-            ->orderBy('id', 'desc')
-            ->first();
-
-        $nomor = $lastRequest ? (intval(substr($lastRequest->request_no, -4)) + 1) : 1;
-        $nomorFormatted = str_pad($nomor, 4, '0', STR_PAD_LEFT);
-
-        $validated['request_no'] = "REQ/{$deptCode}/{$bulan}/{$tahun}/{$nomorFormatted}";
-        $validated['request_date'] = date('Y-m-d');
-        $validated['user_id'] = auth()->id();
-        $validated['department'] = $userDept;
-
         try {
             $date = Carbon::parse($request->date);
             $validated['date'] = $date->format('Y-m-d');
@@ -172,7 +159,26 @@ class EntertainmentController extends Controller
             return back()->withErrors(['date' => 'Format tanggal tidak valid.'])->withInput();
         }
 
-        $newItem = EntertainmentRequest::create($validated);
+        $validated['request_date'] = date('Y-m-d');
+        $validated['user_id'] = auth()->id();
+        $validated['department'] = $userDept;
+
+        // shortcut: DB transaction with lockForUpdate ensures collision-free sequence numbers under concurrency
+        $newItem = DB::transaction(function () use ($userDept, $deptCode, $bulan, $tahun, $validated) {
+            $lastRequest = EntertainmentRequest::where('department', $userDept)
+                ->whereMonth('request_date', $bulan)
+                ->whereYear('request_date', date('Y'))
+                ->lockForUpdate()
+                ->orderBy('id', 'desc')
+                ->first();
+
+            $nomor = $lastRequest ? (intval(substr($lastRequest->request_no, -4)) + 1) : 1;
+            $nomorFormatted = str_pad($nomor, 4, '0', STR_PAD_LEFT);
+
+            $validated['request_no'] = "REQ/{$deptCode}/{$bulan}/{$tahun}/{$nomorFormatted}";
+
+            return EntertainmentRequest::create($validated);
+        });
 
         // ===== NOTIFIKASI EMAIL PENGAJUAN BARU (HOD SESUAI DEPARTEMEN SAJA) =====
         try {

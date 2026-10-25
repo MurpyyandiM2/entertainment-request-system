@@ -16,14 +16,6 @@ class AuthController extends Controller
     }
 
     /**
-     * Alias - jaga-jaga jika route memakai nama showLoginForm
-     */
-    public function showLoginForm()
-    {
-        return $this->showLogin();
-    }
-
-    /**
      * Proses login
      */
     public function login(Request $request)

@@ -16,7 +16,6 @@ Route::middleware('auth')->group(function () {
     // ===== PROFILE =====
     Route::get('/profile', [EntertainmentController::class, 'profile'])->name('profile');
     Route::post('/profile/password', [EntertainmentController::class, 'updatePassword'])->name('profile.password');
-    Route::post('/profile/update-password', [EntertainmentController::class, 'updatePassword'])->name('entertainment.updatePassword');
 
     // ===== REPORT & EXPORT (WAJIB sebelum route {id}) =====
     Route::get('/entertainment/report', [EntertainmentController::class, 'report'])->name('entertainment.report');
