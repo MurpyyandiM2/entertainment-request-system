@@ -12,7 +12,7 @@
             <div class="relative z-10">
                 {{-- Header & Crest --}}
                 <div class="text-center mb-7">
-                    <div class="inline-flex items-center justify-center p-4 md:p-5 rounded-3xl bg-slate-50/80 border border-slate-200/80 shadow-xs mb-5">
+                    <div class="flex items-center justify-center mb-5">
                         <img src="{{ asset('img/Logo Hotel Gran Mahakam.png') }}" alt="Hotel Gran Mahakam" class="h-28 md:h-32 w-auto object-contain">
                     </div>
                     <h1 class="text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight uppercase">
