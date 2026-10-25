@@ -48,28 +48,46 @@ class EntertainmentRequestsExport implements FromCollection, WithHeadings, WithM
         ];
     }
 
+    /**
+     * Sanitize cell value to prevent CSV / Excel formula injection (CWE-1236).
+     * Neutralizes dangerous leading formula characters (=, +, -, @, \t, \r).
+     */
+    protected function sanitizeCell($value): string
+    {
+        if ($value === null || $value === '') {
+            return '-';
+        }
+
+        $str = (string) $value;
+        if (preg_match('/^[\=\+\-\@\t\r]/', $str)) {
+            return "'" . $str;
+        }
+
+        return $str;
+    }
+
     public function map($request): array
     {
         return [
-            $request->request_no,
+            $this->sanitizeCell($request->request_no),
             \Carbon\Carbon::parse($request->request_date)->format('d M Y'),
-            $request->company,
-            $request->guest_name,
-            $request->department,
+            $this->sanitizeCell($request->company),
+            $this->sanitizeCell($request->guest_name),
+            $this->sanitizeCell($request->department),
             $request->no_person,
             \Carbon\Carbon::parse($request->date)->format('d M Y') . ' / ' . ($request->time ?? '-') . ' WIB',
-            $request->place,
-            $request->entertainer ?? '-',
-            $request->purpose,
+            $this->sanitizeCell($request->place),
+            $this->sanitizeCell($request->entertainer ?? '-'),
+            $this->sanitizeCell($request->purpose),
             (float) ($request->expected_revenue ?? 0),
             (float) ($request->ytd_revenue ?? 0),
             (float) ($request->last_year_revenue ?? 0),
             $request->status,
-            $request->user->name ?? '-',
+            $this->sanitizeCell($request->user->name ?? '-'),
             $request->acknowledged_at ? $request->acknowledged_at->format('d M Y H:i') . ' WIB' : '-',
             $request->approved_at ? $request->approved_at->format('d M Y H:i') . ' WIB' : '-',
             $request->authorized_at ? $request->authorized_at->format('d M Y H:i') . ' WIB' : '-',
-            $request->rejection_reason ?? '-',
+            $this->sanitizeCell($request->rejection_reason ?? '-'),
         ];
     }
 

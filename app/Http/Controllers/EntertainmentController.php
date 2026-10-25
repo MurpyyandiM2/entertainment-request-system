@@ -289,6 +289,11 @@ class EntertainmentController extends Controller
             return back()->withErrors(['date' => 'Invalid date format.'])->withInput();
         }
 
+        // Prevent non-admin users from tampering with department assignment
+        if ($user->role !== 'Admin') {
+            $validated['department'] = $item->department;
+        }
+
         $item->update($validated);
 
         // Send email notification again to HOD if request is still Pending
