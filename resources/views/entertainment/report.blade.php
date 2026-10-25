@@ -10,15 +10,11 @@
 
         <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div class="max-w-2xl">
-                {{-- Breadcrumb Pill --}}
+                {{-- Status Pill --}}
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-xs font-medium text-slate-300 mb-3.5 tracking-wide shadow-xs">
-                    <a href="{{ route('entertainment.index') }}" class="hover:text-white transition flex items-center gap-1">
-                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-                        </svg>
-                        <span>Dashboard</span>
-                    </a>
-                    <span class="text-slate-500">/</span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="font-mono">{{ now()->format('l, d M Y') }}</span>
+                    <span class="text-slate-500">•</span>
                     <span class="text-emerald-400 font-semibold">Reports & Audit Analytics</span>
                 </div>
 
@@ -30,23 +26,20 @@
                 </p>
             </div>
 
-            {{-- Action Controls & Export --}}
-            <div class="flex items-center gap-3 shrink-0">
-                <a href="{{ route('entertainment.index') }}"
-                   class="px-4 py-2.5 rounded-xl border border-white/15 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold backdrop-blur-md transition-all shadow-xs flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-                    </svg>
-                    <span>Back</span>
-                </a>
+            {{-- Hotel Gran Mahakam Crest & Export Button --}}
+            <div class="shrink-0 flex flex-col items-center sm:items-end gap-3 w-full sm:w-auto">
+                <div class="w-full sm:w-auto bg-white/95 backdrop-blur-sm px-6 py-3.5 rounded-2xl shadow-xl border border-white/20 flex flex-col items-center justify-center transition-transform hover:scale-[1.01] duration-300">
+                    <img src="{{ asset('img/Logo Hotel Gran Mahakam.png') }}" alt="Hotel Gran Mahakam Jakarta" class="h-16 md:h-18 w-auto object-contain">
+                    <p class="text-[10px] font-extrabold text-slate-900 uppercase tracking-widest mt-1.5 font-sans">Hotel Gran Mahakam</p>
+                </div>
 
-                <form action="{{ route('entertainment.export') }}" method="GET">
+                <form action="{{ route('entertainment.export') }}" method="GET" class="w-full">
                     <input type="hidden" name="status" value="{{ $filters['status'] }}">
                     <input type="hidden" name="department" value="{{ $filters['department'] }}">
                     <input type="hidden" name="start_date" value="{{ $filters['start_date'] }}">
                     <input type="hidden" name="end_date" value="{{ $filters['end_date'] }}">
                     <button type="submit"
-                            class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold shadow-xs hover:shadow transition-all duration-150 flex items-center gap-2 active:scale-[0.98]">
+                            class="w-full px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold shadow-xs hover:shadow transition-all duration-150 flex items-center justify-center gap-2 active:scale-[0.98]">
                         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>

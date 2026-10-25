@@ -20,6 +20,10 @@ class EntertainmentController extends Controller
     public function index(Request $request)
     {
         $user = auth()->user();
+        if ($user && $user->role === 'Admin') {
+            return redirect()->route('admin.dashboard');
+        }
+
         $isGlobalViewer = in_array($user->role, ['Financial Controller', 'General Manager', 'Admin']);
 
         $statuses = ['Pending', 'Acknowledged', 'Approved', 'Authorized', 'Rejected'];

@@ -21,11 +21,25 @@
                 </div>
 
                 <h1 class="text-2xl md:text-3xl font-extrabold uppercase tracking-tight text-white leading-tight">
-                    Admin Command Dashboard
+                    Dashboard
                 </h1>
                 <p class="text-xs md:text-sm text-slate-300 mt-2 leading-relaxed">
                     Welcome back, <strong class="text-white font-semibold">{{ auth()->user()->name }}</strong>. Oversee hotel-wide entertainment applications, manage cross-department approval pipelines, configure staff credentials, and audit operational compliance.
                 </p>
+
+                {{-- Management User Button (Under Cross-Department) --}}
+                <div class="mt-4">
+                    <a href="{{ route('admin.users') }}"
+                       class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold uppercase tracking-wider shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-150 hover:-translate-y-0.5 active:scale-95">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                        <span>Management User</span>
+                        <svg class="w-3.5 h-3.5 text-blue-200 ml-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                        </svg>
+                    </a>
+                </div>
             </div>
 
             {{-- Hotel Gran Mahakam Crest Card --}}
@@ -133,62 +147,7 @@
         </div>
     </div>
 
-    {{-- ===== ADMINISTRATIVE COMMAND STRIP (BENTO LAYOUT) ===== --}}
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mb-6">
-        {{-- Card Left: User Management & Access Control --}}
-        <div class="md:col-span-8 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-5 md:p-6 text-white shadow-md border border-indigo-900/40 relative overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
-            <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none"></div>
-            
-            <div class="flex items-center gap-4 relative z-10">
-                <div class="w-12 h-12 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-center text-indigo-300 shadow-inner shrink-0">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2.5">
-                        <h2 class="text-sm font-bold tracking-tight uppercase">User Access & Staff Credentials</h2>
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 font-mono">
-                            {{ $stats['users'] }} Active Accounts
-                        </span>
-                    </div>
-                    <p class="text-xs text-slate-300 mt-1 max-w-lg leading-relaxed">
-                        Configure departmental permissions, manage multi-tier approval authority, and reset employee credentials.
-                    </p>
-                </div>
-            </div>
 
-            <div class="relative z-10 shrink-0 w-full sm:w-auto">
-                <a href="{{ route('admin.users') }}"
-                   class="inline-flex items-center justify-center w-full sm:w-auto px-4 py-2.5 bg-white text-slate-900 hover:bg-slate-100 rounded-xl font-semibold text-xs tracking-wide transition-all shadow-xs hover:shadow hover:-translate-y-0.5">
-                    <span>Manage Users</span>
-                    <svg class="w-3.5 h-3.5 ml-1.5 text-slate-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                    </svg>
-                </a>
-            </div>
-        </div>
-
-        {{-- Card Right: Fast Audit & Reports Shortcut --}}
-        <div class="md:col-span-4 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between hover:border-slate-300 hover:shadow-md transition-all duration-200">
-            <div>
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Reports & Audit</span>
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                </div>
-                <h3 class="text-sm font-bold text-slate-900 mt-1">Audit Trail & Excel Export</h3>
-                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                    Generate comprehensive expenditure breakdowns with date range and department analytics.
-                </p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                <a href="{{ route('entertainment.report') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 hover:text-black transition">
-                    <span>Open Analytics Report</span>
-                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                </a>
-            </div>
-        </div>
-    </div>
 
     {{-- ===== ALL REQUESTS DIRECTORY & SEARCH/FILTER TOOLBAR ===== --}}
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs mb-6 p-3.5 md:p-4">

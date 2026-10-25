@@ -5,11 +5,18 @@
             {{-- MENU NAVIGASI UTAMA (KIRI) --}}
             <nav class="flex items-center space-x-1.5 sm:space-x-2 text-xs font-semibold uppercase">
 
-                {{-- Dashboard --}}
-                <a href="{{ route('entertainment.index') }}"
-                   class="px-3 py-2 rounded-xl transition duration-150 active:scale-95 {{ request()->routeIs('entertainment.index') ? 'bg-white text-gray-900 shadow-sm font-bold border border-gray-200/60' : 'text-gray-600 hover:text-gray-900 hover:bg-white/60' }}">
-                    Dashboard
-                </a>
+                {{-- Dashboard: Untuk Admin, mengarah langsung ke Admin Dashboard; untuk staff/lainnya ke entertainment.index --}}
+                @if(auth()->user()->role === 'Admin')
+                    <a href="{{ route('admin.dashboard') }}"
+                       class="px-3 py-2 rounded-xl transition duration-150 active:scale-95 {{ request()->routeIs('admin.dashboard') || request()->routeIs('admin.*') ? 'bg-white text-gray-900 shadow-sm font-bold border border-gray-200/60' : 'text-gray-600 hover:text-gray-900 hover:bg-white/60' }}">
+                        Dashboard
+                    </a>
+                @else
+                    <a href="{{ route('entertainment.index') }}"
+                       class="px-3 py-2 rounded-xl transition duration-150 active:scale-95 {{ request()->routeIs('entertainment.index') ? 'bg-white text-gray-900 shadow-sm font-bold border border-gray-200/60' : 'text-gray-600 hover:text-gray-900 hover:bg-white/60' }}">
+                        Dashboard
+                    </a>
+                @endif
 
                 {{-- Form Request --}}
                 <a href="{{ route('entertainment.create') }}"
@@ -22,14 +29,6 @@
                    class="px-3 py-2 rounded-xl transition duration-150 active:scale-95 {{ request()->routeIs('entertainment.report') ? 'bg-white text-gray-900 shadow-sm font-bold border border-gray-200/60' : 'text-gray-600 hover:text-gray-900 hover:bg-white/60' }}">
                     Report
                 </a>
-
-                {{-- Admin Dashboard (Hanya muncul untuk role Admin) --}}
-                @if(auth()->user()->role === 'Admin')
-                    <a href="{{ route('admin.dashboard') }}"
-                       class="px-3 py-2 rounded-xl transition duration-150 active:scale-95 {{ request()->routeIs('admin.*') ? 'bg-white text-gray-900 shadow-sm font-bold border border-gray-200/60' : 'text-gray-600 hover:text-gray-900 hover:bg-white/60' }}">
-                        Admin Dashboard
-                    </a>
-                @endif
             </nav>
 
             {{-- DROPDOWN MENU PROFIL & AKUN (KANAN) --}}
