@@ -24,29 +24,32 @@
                 <p class="text-xs md:text-sm text-slate-300 mt-2 leading-relaxed">
                     Comprehensive audit log, financial reconciliation, and multi-department entertainment breakdown for Hotel Gran Mahakam.
                 </p>
+
+                {{-- Export Excel Button (Kaya tombol Management User di Dashboard) --}}
+                <div class="mt-4">
+                    <form action="{{ route('entertainment.export') }}" method="GET" class="inline-block">
+                        <input type="hidden" name="status" value="{{ $filters['status'] }}">
+                        <input type="hidden" name="department" value="{{ $filters['department'] }}">
+                        <input type="hidden" name="start_date" value="{{ $filters['start_date'] }}">
+                        <input type="hidden" name="end_date" value="{{ $filters['end_date'] }}">
+                        <button type="submit"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold uppercase tracking-wider shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 transition-all duration-150 hover:-translate-y-0.5 active:scale-95 cursor-pointer">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            <span>Export Excel (.xlsx)</span>
+                            <svg class="w-3.5 h-3.5 text-emerald-200 ml-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
             </div>
 
-            {{-- Hotel Gran Mahakam Crest & Export Button --}}
-            <div class="shrink-0 flex flex-col items-center sm:items-end gap-3 w-full sm:w-auto">
-                <div class="w-full sm:w-auto bg-white/95 backdrop-blur-sm px-6 py-3.5 rounded-2xl shadow-xl border border-white/20 flex flex-col items-center justify-center transition-transform hover:scale-[1.01] duration-300">
-                    <img src="{{ asset('img/Logo Hotel Gran Mahakam.png') }}" alt="Hotel Gran Mahakam Jakarta" class="h-16 md:h-18 w-auto object-contain">
-                    <p class="text-[10px] font-extrabold text-slate-900 uppercase tracking-widest mt-1.5 font-sans">Hotel Gran Mahakam</p>
-                </div>
-
-                <form action="{{ route('entertainment.export') }}" method="GET" class="w-full">
-                    <input type="hidden" name="status" value="{{ $filters['status'] }}">
-                    <input type="hidden" name="department" value="{{ $filters['department'] }}">
-                    <input type="hidden" name="start_date" value="{{ $filters['start_date'] }}">
-                    <input type="hidden" name="end_date" value="{{ $filters['end_date'] }}">
-                    <button type="submit"
-                            class="w-full px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold shadow-xs hover:shadow transition-all duration-150 flex items-center justify-center gap-2 active:scale-[0.98]">
-                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                  d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                        </svg>
-                        <span>Export Excel (.xlsx)</span>
-                    </button>
-                </form>
+            {{-- Hotel Gran Mahakam Crest Card --}}
+            <div class="shrink-0 bg-white/95 backdrop-blur-sm p-4 rounded-2xl shadow-xl border border-white/20 flex items-center justify-center transition-transform hover:scale-[1.02] duration-300">
+                <img src="{{ asset('img/Logo Hotel Gran Mahakam.png') }}" alt="Hotel Gran Mahakam Jakarta" class="h-20 md:h-22 w-auto object-contain">
             </div>
         </div>
     </div>
