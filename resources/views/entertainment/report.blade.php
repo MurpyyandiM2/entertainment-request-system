@@ -47,8 +47,8 @@
             </div>
 
             {{-- Hotel Gran Mahakam Crest Card --}}
-            <div class="shrink-0 bg-white/95 backdrop-blur-sm p-4 md:p-5 rounded-2xl shadow-lg border border-white/20 flex items-center justify-center transition-transform hover:scale-[1.01] duration-300 w-full md:w-52 lg:w-60">
-                <img src="{{ asset('img/Logo Hotel Gran Mahakam.png') }}" alt="Hotel Gran Mahakam Jakarta" class="h-16 md:h-20 lg:h-22 w-auto max-h-full object-contain">
+            <div class="shrink-0 bg-white/95 backdrop-blur-sm p-3.5 md:p-4 rounded-2xl shadow-lg border border-white/20 flex items-center justify-center transition-transform hover:scale-[1.01] duration-300 w-full md:w-48 lg:w-52">
+                <img src="{{ asset('img/Logo Hotel Gran Mahakam.png') }}" alt="Hotel Gran Mahakam Jakarta" class="w-full h-full max-h-36 md:max-h-40 object-contain">
             </div>
         </div>
     </div>
