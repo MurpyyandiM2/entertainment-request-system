@@ -34,4 +34,5 @@ security-audit-report/
 *.sql
 *.sqlite
 *.db
+db_entertainment_request*
 
