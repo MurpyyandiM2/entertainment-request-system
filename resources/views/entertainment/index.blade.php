@@ -1,56 +1,87 @@
 @extends('layouts.app')
 
 @section('content')
-    {{-- ===== EXECUTIVE HEADER ===== --}}
-    <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div class="flex items-center gap-4">
-            <div class="p-2 bg-gray-50 border border-gray-200 rounded-lg shrink-0">
-                <img src="{{ asset('img/Logo Hotel Gran Mahakam.png') }}" alt="Hotel Gran Mahakam" class="h-10 w-auto object-contain">
-            </div>
-            <div>
-                <div class="flex items-center gap-2">
-                    <h1 class="text-xl font-bold text-gray-900 tracking-tight">Entertainment Requests</h1>
-                    <span class="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-600 font-medium border border-gray-200">{{ auth()->user()->department ?: auth()->user()->role }}</span>
-                </div>
-                <p class="text-xs text-gray-500 mt-0.5">
-                    Signed in as <span class="font-semibold text-gray-700">{{ auth()->user()->name }}</span> &bull; {{ now()->format('l, d M Y') }}
-                </p>
-            </div>
+    {{-- ===== HERO HEADER ===== --}}
+    <div class="bg-gradient-to-r from-gray-800 to-gray-900 rounded-xl p-6 md:p-8 text-white shadow-md mb-6 relative overflow-hidden flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div class="relative z-10">
+            <p class="text-xs uppercase tracking-widest text-gray-400 mb-1">{{ now()->format('d M Y') }}</p>
+            <h2 class="text-2xl md:text-3xl font-bold uppercase">Entertainment Request Dashboard</h2>
+            <p class="text-sm text-gray-300 mt-2 max-w-xl">
+                Welcome back, <strong>{{ auth()->user()->name }}</strong>. <br>
+                Submit new applications, track real-time approval progress across each review stage, and manage department entertainment records seamlessly.
+            </p>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-            <a href="{{ route('entertainment.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-900 hover:bg-black text-white text-xs font-semibold rounded-lg shadow-sm transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                New Request
-            </a>
+        <div class="shrink-0 z-10 bg-white p-3.5 md:p-4 rounded-2xl shadow-lg border border-gray-100 flex items-center justify-center">
+            <img src="{{ asset('img/Logo Hotel Gran Mahakam.png') }}" alt="Hotel Gran Mahakam" class="h-20 md:h-28 w-auto object-contain">
         </div>
     </div>
 
-    {{-- ===== METRICS STRIP ===== --}}
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
-        <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-            <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Active Requests</p>
-            <p class="text-2xl font-bold text-gray-900 mt-1 tracking-tight">{{ $stats['total'] }}</p>
-            <p class="text-[11px] text-gray-400 mt-0.5">Under review</p>
+    {{-- Kartu Ringkasan dengan Ikon --}}
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+        {{-- Active Request --}}
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex items-center justify-between hover:shadow-md transition">
+            <div>
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Active Request</p>
+                <p class="text-3xl font-bold text-gray-800 mt-1">{{ $stats['total'] }}</p>
+                <p class="text-xs text-gray-400 mt-1">In progress</p>
+            </div>
+            <div class="w-12 h-12 rounded-lg bg-gray-800 text-white flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+            </div>
         </div>
-        <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-            <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">New (Pending)</p>
-            <p class="text-2xl font-bold text-amber-600 mt-1 tracking-tight">{{ $stats['menunggu'] }}</p>
-            <p class="text-[11px] text-gray-400 mt-0.5">Awaiting HOD</p>
+
+        {{-- New Request --}}
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex items-center justify-between hover:shadow-md transition">
+            <div>
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">New Request</p>
+                <p class="text-3xl font-bold text-orange-600 mt-1">{{ $stats['menunggu'] }}</p>
+            </div>
+            <div class="w-12 h-12 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
         </div>
-        <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-            <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Acknowledged</p>
-            <p class="text-2xl font-bold text-blue-600 mt-1 tracking-tight">{{ $stats['acknowledged'] }}</p>
-            <p class="text-[11px] text-gray-400 mt-0.5">Passed to Finance</p>
+
+        {{-- Acknowledged Request --}}
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex items-center justify-between hover:shadow-md transition">
+            <div>
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Acknowledged</p>
+                <p class="text-3xl font-bold text-blue-600 mt-1">{{ $stats['acknowledged'] }}</p>
+            </div>
+            <div class="w-12 h-12 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                </svg>
+            </div>
         </div>
-        <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-            <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Authorized</p>
-            <p class="text-2xl font-bold text-emerald-600 mt-1 tracking-tight">{{ $stats['disetujui'] }}</p>
-            <p class="text-[11px] text-gray-400 mt-0.5">Approved & Ready</p>
+
+        {{-- Approved --}}
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex items-center justify-between hover:shadow-md transition">
+            <div>
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Approved & Authorize</p>
+                <p class="text-3xl font-bold text-green-600 mt-1">{{ $stats['disetujui'] }}</p>
+            </div>
+            <div class="w-12 h-12 rounded-lg bg-green-100 text-green-600 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
         </div>
-        <div class="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-            <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Rejected</p>
-            <p class="text-2xl font-bold text-rose-600 mt-1 tracking-tight">{{ $stats['ditolak'] }}</p>
-            <p class="text-[11px] text-gray-400 mt-0.5">Closed</p>
+
+        {{-- Rejected --}}
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 flex items-center justify-between hover:shadow-md transition">
+            <div>
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Rejected</p>
+                <p class="text-3xl font-bold text-red-600 mt-1">{{ $stats['ditolak'] }}</p>
+            </div>
+            <div class="w-12 h-12 rounded-lg bg-red-100 text-red-600 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
         </div>
     </div>
 

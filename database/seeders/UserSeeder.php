@@ -15,6 +15,13 @@ class UserSeeder extends Seeder
 
         $users = [
             [
+                'name' => 'System Administrator',
+                'username' => 'admin',
+                'password' => Hash::make('123456'),
+                'role' => 'Admin',
+                'department' => 'Executive Office',
+            ],
+            [
                 'name' => 'Murpyyandi Muslih',
                 'username' => 'murphy',
                 'password' => Hash::make('123456'),
@@ -33,18 +40,28 @@ class UserSeeder extends Seeder
                 'username' => 'budi',
                 'password' => Hash::make('123456'),
                 'role' => 'Head of Department',
+                'department' => 'Finance',
+            ],
+            [
+                'name' => 'Dewi Lestari',
+                'username' => 'dewi',
+                'password' => Hash::make('123456'),
+                'role' => 'Head of Department',
+                'department' => 'Legran',
             ],
             [
                 'name' => 'Handrianto Tjiptogarsono',
                 'username' => 'handrianto',
                 'password' => Hash::make('123456'),
                 'role' => 'Financial Controller',
+                'department' => 'Finance',
             ],
             [
                 'name' => 'General Manager',
                 'username' => 'gm',
                 'password' => Hash::make('123456'),
                 'role' => 'General Manager',
+                'department' => 'Executive Office',
             ],
         ];
 

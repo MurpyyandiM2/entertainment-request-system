@@ -196,7 +196,7 @@ class EntertainmentController extends Controller
         }
 
         return redirect()->route('entertainment.create')
-            ->with('success', 'Request successfully submitted with document number: ' . $validated['request_no']);
+            ->with('success', 'Request successfully submitted with document number: ' . $newItem->request_no);
     }
 
     public function show($id)
