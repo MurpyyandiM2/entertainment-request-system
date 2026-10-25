@@ -12,8 +12,8 @@
             <div class="relative z-10">
                 {{-- Header & Crest --}}
                 <div class="text-center mb-7">
-                    <div class="inline-flex items-center justify-center p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 shadow-xs mb-4">
-                        <img src="{{ asset('img/Logo Hotel Gran Mahakam.png') }}" alt="Hotel Gran Mahakam" class="h-20 md:h-22 w-auto object-contain">
+                    <div class="inline-flex items-center justify-center p-4 md:p-5 rounded-3xl bg-slate-50/80 border border-slate-200/80 shadow-xs mb-5">
+                        <img src="{{ asset('img/Logo Hotel Gran Mahakam.png') }}" alt="Hotel Gran Mahakam" class="h-28 md:h-32 w-auto object-contain">
                     </div>
                     <h1 class="text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight uppercase">
                         Entertainment System
@@ -81,11 +81,8 @@
                     {{-- Submit Button --}}
                     <div class="pt-2">
                         <button type="submit" 
-                                class="w-full py-3 bg-slate-900 hover:bg-black text-white font-semibold text-xs rounded-xl shadow-xs hover:shadow active:scale-[0.98] transition-all duration-150 flex items-center justify-center gap-2">
-                            <span>Sign In to Dashboard</span>
-                            <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                            </svg>
+                                class="w-full py-3 bg-slate-900 hover:bg-black text-white font-semibold text-xs rounded-xl shadow-xs hover:shadow active:scale-[0.98] transition-all duration-150 flex items-center justify-center">
+                            <span>Sign In</span>
                         </button>
                     </div>
                 </form>
